@@ -16,7 +16,7 @@ const copy: Record<AuthMode, { title: string; text: string; submit: string; busy
   },
   'sign-up': {
     title: 'Create account',
-    text: "Enter your email. We'll send you a link to confirm it, then you choose a username and password.",
+    text: "Enter your email. We'll send you a link to continue your account-creation.",
     submit: 'Send confirmation link',
     busy: 'Sending…',
   },
