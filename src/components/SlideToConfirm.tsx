@@ -155,7 +155,7 @@ export function SlideToConfirm({ label, doneLabel, onConfirm }: SlideToConfirmPr
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
           onKeyDown={handleKeyDown}
-          className={`absolute top-1 left-1 grid size-14 touch-none place-items-center rounded-full shadow-[0_4px_14px_rgb(3_105_161/0.35)] ${motion} ${
+          className={`absolute top-1 left-1 grid size-14 touch-none place-items-center rounded-full shadow-primary ${motion} ${
             done ? 'bg-surface text-primary' : 'cursor-grab bg-primary text-on-primary active:cursor-grabbing'
           }`}
           style={{ transform: `translateX(${offset}px)` }}

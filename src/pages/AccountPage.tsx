@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Card } from '../components/Card'
 import { FieldError } from '../components/FieldError'
 import { PasswordField } from '../components/PasswordField'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { changePassword, changeUsername, deleteAccount } from '../data/account'
 import { MAX_USERNAME_LENGTH, normalizeUsername, validatePassword, validateUsername } from '../data/auth-messages'
 import { homeHref } from '../router'
@@ -19,7 +20,7 @@ interface AccountPageProps {
   onSignOut: () => void
 }
 
-/** Account settings: change username and password, delete the account. */
+/** Account settings: change username and password, light or dark design, delete the account. */
 export function AccountPage({ client, email, username, onUsernameChanged, onDeleted, onSignOut }: AccountPageProps) {
   return (
     <main className="mx-auto max-w-2xl animate-enter px-4 pt-4 pb-10 sm:px-6 sm:pt-6">
@@ -33,6 +34,12 @@ export function AccountPage({ client, email, username, onUsernameChanged, onDele
       <div className="mt-8 grid grid-cols-1 gap-4">
         <UsernameForm client={client} username={username} onChanged={onUsernameChanged} />
         <PasswordForm client={client} email={email} />
+        <Card title="Appearance">
+          <p className="mb-4 text-sm text-ink-muted">
+            System follows the light or dark setting of your device. Saved on this device.
+          </p>
+          <ThemeSwitch />
+        </Card>
         <Card title="Sign out">
           <p className="text-sm text-ink-muted">Signs you out on this device. Your trips stay in your account.</p>
           <button type="button" onClick={onSignOut} className={`mt-4 ${buttonSecondary}`}>

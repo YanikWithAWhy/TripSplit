@@ -7,6 +7,15 @@
     <meta name="theme-color" content="#f3f8fb" />
     <meta name="description" content="Track and split shared trip expenses." />
     <title>Tripsplit</title>
+    <script>
+      // Light or dark before the first paint, so there is no flash. src/theme.ts takes over after that.
+      try {
+        var choice = localStorage.getItem('tripsplit.theme')
+        var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#121212' : '#f3f8fb'
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

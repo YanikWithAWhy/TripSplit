@@ -18,6 +18,8 @@ html[data-party] {
   --color-primary-strong: #ff7ae3;
   --color-primary-soft: rgb(255 79 216 / 0.22);
   --color-on-primary: #1b0036;
+  --color-highlight: #ff4fd8;
+  --color-on-highlight: #1b0036;
   --color-negative: #ffbe0b;
   --color-negative-soft: rgb(255 190 11 / 0.16);
   color-scheme: dark;
@@ -85,7 +87,8 @@ html[data-party] main .rounded-3xl:hover {
 }
 
 /* Everything blue (main buttons, the total card, the logo, balance bars) becomes a moving rainbow. */
-html[data-party] .bg-primary {
+html[data-party] .bg-primary,
+html[data-party] .bg-highlight {
   background-image: linear-gradient(90deg, #ff006e, #fb5607, #ffbe0b, #00f5d4, #3a86ff, #8338ec, #ff006e);
   background-size: 400% 100%;
   animation: party-slide 3s linear infinite;

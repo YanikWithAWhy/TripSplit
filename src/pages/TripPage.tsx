@@ -206,20 +206,20 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
         )}
 
         <section aria-label="Summary" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="animate-enter rounded-3xl bg-primary p-5 text-on-primary shadow-[0_12px_32px_rgb(3_105_161/0.25)] sm:p-6" style={stagger(1)}>
-            <p className="text-xs font-semibold tracking-[0.14em] text-on-primary/85 uppercase">Total spent</p>
+          <div className="animate-enter rounded-3xl bg-highlight p-5 text-on-highlight shadow-primary sm:p-6" style={stagger(1)}>
+            <p className="text-xs font-semibold tracking-[0.14em] text-on-highlight/85 uppercase">Total spent</p>
             <p className="mt-3 text-4xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-5xl">
               <AnimatedAmount cents={total} format={formatCents} />
             </p>
             <dl className="mt-6 flex gap-8 text-sm">
               <div>
-                <dt className="text-on-primary/85">Avg. per person</dt>
+                <dt className="text-on-highlight/85">Avg. per person</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums">
                   <AnimatedAmount cents={perPerson} format={formatCents} />
                 </dd>
               </div>
               <div>
-                <dt className="text-on-primary/85">Expenses</dt>
+                <dt className="text-on-highlight/85">Expenses</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums">{visible.length}</dd>
               </div>
             </dl>
@@ -300,7 +300,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
         type="button"
         onClick={startNewExpense}
         style={stagger(6)}
-        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex h-14 animate-enter items-center gap-2 rounded-full bg-primary px-6 font-bold text-on-primary shadow-fab transition-[background-color,scale] duration-150 hover:bg-primary-strong active:scale-[0.97] active:bg-primary-strong sm:hidden"
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex h-14 animate-enter items-center gap-2 rounded-full bg-primary px-6 font-bold text-on-primary shadow-primary transition-[background-color,scale] duration-150 hover:bg-primary-strong active:scale-[0.97] active:bg-primary-strong sm:hidden"
       >
         <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
         Add expense

@@ -1,8 +1,8 @@
 # Tripsplit
 
 A web app for tracking and splitting shared costs, for example on holiday: who paid what, who owes whom, and the
-fewest payments to settle up. Mobile-first, in English, in a light blue design ("Lagoon"). "Tripsplit" is a working
-title.
+fewest payments to settle up. Mobile-first, in English, in a light blue design ("Lagoon") with a dark mode. "Tripsplit" is a
+working title.
 
 **Stack:** React + TypeScript + Vite, Tailwind CSS v4, Supabase (Postgres, Auth, Realtime, Storage), Vitest, oxlint,
 Lucide icons, Plus Jakarta Sans font (self-hosted via Fontsource). Hosted on GitHub Pages.
@@ -21,6 +21,7 @@ Lucide icons, Plus Jakarta Sans font (self-hosted via Fontsource). Hosted on Git
 - **Permissions.** Only the author of an expense (or the trip's owner) can change it, and only the people involved
   can settle a payment. The database enforces this, not just the app.
 - **Without an account.** If no Supabase project is configured, everything is saved in the browser, with a demo trip.
+- **Dark mode.** Follows the light or dark setting of the device; can be fixed to light or dark under Account.
 - An easter egg. 🎉
 
 ## Getting started
@@ -177,6 +178,7 @@ Clicking your `@username` at the top opens **Account** (`#/account`):
 
 - **Change username.** People in trips who were named after the old username follow the new one.
 - **Change password**, only with the current password.
+- **Appearance:** System, Light or Dark. Saved in this browser, not in the account.
 - **Sign out.**
 - **Delete account** (GDPR right to erasure), only with your password and in two steps:
   - trips you share with others go to the person who joined first (with their receipt photos),
@@ -251,6 +253,7 @@ src/
   permissions.ts         What the signed-in user may do (mirrors the database rules)
   router.ts              Hash router: #/, #/trips/<id>, #/account
   motion.ts              Helpers for staggered animations
+  theme.ts               Light or dark design (System / Light / Dark)
   party.ts, party.css    Easter egg
   categories.ts          Categories with names and icons
   styles.ts              Shared classes for buttons and inputs
@@ -280,9 +283,18 @@ money you owe and for errors, white cards with soft shadows, one font (Plus Jaka
 | `primary` / `primary-strong` | `bg-primary`, `text-primary` | Main buttons, selected states, "gets back" (#0369A1) |
 | `primary-soft` / `on-primary` | `bg-primary-soft` | Chips, avatars; text on blue |
 | `negative` / `negative-soft` | `text-negative` | "Owes" and error messages (#C2410C) |
-| `shadow-card` / `shadow-lift` / `shadow-fab` | `shadow-card` | Cards, dialogs and the floating button |
+| `highlight` / `on-highlight` | `bg-highlight` | The "Total spent" card (= primary in light, deeper blue in dark) |
+| `thumb` | `bg-thumb` | Selected option of a segmented control |
+| `shadow-card` / `shadow-lift` / `shadow-primary` / `shadow-thumb` | `shadow-card` | Cards; dialogs and popups; blue glow; segmented controls |
 
 Type: page titles 800, card titles and buttons 700, labels 12 px, 700, uppercase. Amounts always use `tabular-nums`.
+
+**Dark mode:** `html[data-theme="dark"]` in `src/index.css` gives the same tokens dark values (neutral dark grays
+from #121212, light sky blue #38BDF8 as `primary` with dark text on it, light orange #FB923C for `negative`, a deep
+blue #075985 `highlight` for the total card), with the same 4.5:1 contrast. Components need nothing extra, as long as
+they only use the tokens. `src/theme.ts` sets the attribute (System follows `prefers-color-scheme`, also live), and a
+small script in `index.html` sets it before the first paint, so there is no light flash. Shadows are variables
+(`--elevation-*`) for the same reason; don't use fixed `shadow-[…]` colors.
 
 Rules:
 
@@ -318,6 +330,7 @@ Done:
 - [x] Inviting friends by username, live updates
 - [x] Account settings: change username and password, delete account
 - [x] Receipts: a photo of the receipt on an expense (Supabase Storage)
+- [x] Dark mode
 - [x] Hosting on GitHub Pages
 
 Open:

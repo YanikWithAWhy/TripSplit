@@ -142,7 +142,7 @@ export function UsernameCombobox({
           id={listId}
           role="listbox"
           aria-label="Matching usernames"
-          className="absolute inset-x-0 top-full z-10 mt-2 animate-enter overflow-hidden rounded-2xl border border-line-strong bg-raised py-1 shadow-[0_12px_40px_rgb(0_0_0/0.6)]"
+          className="absolute inset-x-0 top-full z-10 mt-2 animate-enter overflow-hidden rounded-2xl border border-line-strong bg-raised py-1 shadow-lift"
         >
           {suggestions.length === 0 ? (
             <li className="px-4 py-3 text-sm text-ink-muted" role="presentation">
