@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountHref, parseRoute, tripHref } from './router'
+import { accountHref, activityHref, friendsHref, navKeyFor, parseRoute, tripHref } from './router'
 
 describe('parseRoute', () => {
   it('shows the trip list by default', () => {
@@ -22,10 +22,21 @@ describe('parseRoute', () => {
   })
 })
 
-describe('account page', () => {
+describe('tab pages', () => {
   it('reads the account settings address', () => {
     expect(parseRoute(accountHref)).toEqual({ name: 'account' })
     expect(parseRoute(`${accountHref}/`)).toEqual({ name: 'account' })
     expect(parseRoute('#/accounts')).toEqual({ name: 'trips' })
+  })
+
+  it('reads the activity and friends addresses', () => {
+    expect(parseRoute(activityHref)).toEqual({ name: 'activity' })
+    expect(parseRoute(`${friendsHref}/`)).toEqual({ name: 'friends' })
+    expect(parseRoute('#/friends/ben')).toEqual({ name: 'trips' })
+  })
+
+  it('highlights the Trips tab on a single trip', () => {
+    expect(navKeyFor(parseRoute(tripHref('t1')))).toBe('trips')
+    expect(navKeyFor(parseRoute(friendsHref))).toBe('friends')
   })
 })

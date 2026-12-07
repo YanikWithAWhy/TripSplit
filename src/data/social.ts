@@ -1,5 +1,6 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
 import { createContext, useContext } from 'react'
+import { newId } from '../ids'
 import { LIVE_TABLES, type LiveStatus } from './live'
 
 /** An invitation the signed-in user received, with what they need to decide. */
@@ -81,7 +82,7 @@ export function createSocialApi(client: SupabaseClient): SocialApi {
     },
 
     watchChanges(onChange, onStatus) {
-      const channel = client.channel(`trip-changes-${crypto.randomUUID()}`)
+      const channel = client.channel(`trip-changes-${newId()}`)
       for (const table of LIVE_TABLES) {
         // Row level security decides which changes this user receives.
         channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => onChange())

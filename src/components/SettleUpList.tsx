@@ -50,7 +50,7 @@ export function SettleUpList({ transfers, people, onSettle, canSettle, needsLink
                   {!canSettle(t) && (
                     <p className="mt-0.5 text-xs text-ink-muted">
                       {needsLink
-                        ? 'Choose who you are in Edit trip to settle up'
+                        ? 'Choose who you are in the trip settings to settle up'
                         : `Only ${from} or ${people.inline(t.to)} can settle this`}
                     </p>
                   )}

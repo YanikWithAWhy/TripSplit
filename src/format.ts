@@ -7,6 +7,11 @@ const dayFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'nume
 const rangeFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })
 const listFormat = new Intl.ListFormat(LOCALE, { type: 'conjunction' })
 
+/** ["Ben", "Clara", "David"] → "Ben, Clara and David" */
+export function formatList(items: string[]): string {
+  return listFormat.format(items)
+}
+
 /** Parses "2026-07-14" as a local date (not UTC), so the day never shifts by time zone. */
 export function parseDay(iso: string): Date {
   const [year, month, day] = iso.split('-').map(Number)

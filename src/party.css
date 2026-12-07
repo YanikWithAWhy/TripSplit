@@ -126,8 +126,8 @@ html[data-party] header a > span:first-child {
   animation: party-spin 2.5s linear infinite;
 }
 
-/* The floating button pulses */
-html[data-party] .fixed.bg-primary {
+/* The add button in the tab bar pulses */
+html[data-party] [data-fab] {
   animation:
     party-slide 3s linear infinite,
     party-pulse 1.2s ease-in-out infinite;

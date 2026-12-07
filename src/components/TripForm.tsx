@@ -20,6 +20,7 @@ import { Avatar } from './Avatar'
 import { DialogHeader } from './Dialog'
 import { FieldError } from './FieldError'
 import { UsernameCombobox } from './UsernameCombobox'
+import { newId } from '../ids'
 
 interface TripFormProps {
   /** The trip to edit. Leave out to create a new one. */
@@ -48,7 +49,7 @@ export function TripForm({ trip, me, onSubmit, onCancel, onDelete, onLeave }: Tr
   const social = useSocial()
   const inviteMode = Boolean(me && social)
   const [draft, setDraft] = useState<TripDraft>(() =>
-    trip ? tripToDraft(trip) : newTripDraft(() => crypto.randomUUID(), me),
+    trip ? tripToDraft(trip) : newTripDraft(newId, me),
   )
   const [showErrors, setShowErrors] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -93,7 +94,7 @@ export function TripForm({ trip, me, onSubmit, onCancel, onDelete, onLeave }: Tr
     }))
 
   const addMember = () => {
-    const id = crypto.randomUUID()
+    const id = newId()
     setDraft((d) => ({ ...d, members: [...d.members, { id, name: '', isNew: true }] }))
     requestAnimationFrame(() => focus(memberInputId(id)))
   }
@@ -143,7 +144,7 @@ export function TripForm({ trip, me, onSubmit, onCancel, onDelete, onLeave }: Tr
     setDraft((d) =>
       targetId
         ? { ...d, members: d.members.map((m) => (m.id === targetId ? { ...m, inviteUsername: username } : m)) }
-        : { ...d, members: [...d.members, { id: crypto.randomUUID(), name: username, isNew: true, inviteUsername: username }] },
+        : { ...d, members: [...d.members, { id: newId(), name: username, isNew: true, inviteUsername: username }] },
     )
     resetInvite()
     requestAnimationFrame(() => focus(inviteId))

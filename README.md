@@ -1,14 +1,20 @@
 # Tripsplit
 
 A web app for tracking and splitting shared costs, for example on holiday: who paid what, who owes whom, and the
-fewest payments to settle up. Mobile-first, in English, in a light blue design ("Lagoon") with a dark mode. "Tripsplit" is a
-working title.
+fewest payments to settle up. Mobile-first like a real app (tab bar at the bottom), in English, in a light blue
+design ("Lagoon") with a dark mode. "Tripsplit" is a working title.
 
 **Stack:** React + TypeScript + Vite, Tailwind CSS v4, Supabase (Postgres, Auth, Realtime, Storage), Vitest, oxlint,
 Lucide icons, Plus Jakarta Sans font (self-hosted via Fontsource). Hosted on GitHub Pages.
 
 ## Features
 
+- **Built like an app.** On phones a tab bar at the bottom: Trips, Activity, Friends and Account, with a big + in the
+  middle to add an expense from anywhere. On larger screens the same tabs sit in the header.
+- **Trip page with tabs:** Expenses (with search and a filter per category), Balances and Settle up (with the number
+  of open payments). The trip's name moves into the top bar while scrolling.
+- **Activity tab:** the latest expenses and repayments of all trips in one list, by day.
+- **Friends tab:** everyone you share a trip with, and what is still open between you, per trip and in total.
 - **Trips, people and expenses.** Split an expense equally, by shares (e.g. 2:1) or by exact amounts, with categories.
 - **Receipts.** Attach a photo of the receipt to an expense, straight from the camera or from your photos. Photos are
   shrunk before uploading and only people on the trip can see them.
@@ -21,7 +27,8 @@ Lucide icons, Plus Jakarta Sans font (self-hosted via Fontsource). Hosted on Git
 - **Permissions.** Only the author of an expense (or the trip's owner) can change it, and only the people involved
   can settle a payment. The database enforces this, not just the app.
 - **Without an account.** If no Supabase project is configured, everything is saved in the browser, with a demo trip.
-- **Dark mode.** Follows the light or dark setting of the device; can be fixed to light or dark under Account.
+- **Dark mode.** Follows the light or dark setting of the device; can be fixed to light or dark under Account (or
+  Settings, without an account).
 - An easter egg. 🎉
 
 ## Getting started
@@ -174,7 +181,9 @@ show a paperclip in the list. Tapping the photo opens it at full size, for zoomi
 
 ### Account settings
 
-Clicking your `@username` at the top opens **Account** (`#/account`):
+The **Account** tab (on larger screens: your `@username` at the top) opens the account settings (`#/account`).
+Without an account, the same tab is called **Settings** and only has the appearance and a note on where the data is
+stored.
 
 - **Change username.** People in trips who were named after the old username follow the new one.
 - **Change password**, only with the current password.
@@ -244,14 +253,16 @@ src/
     live.ts              Realtime tables, useLiveUpdates.ts subscribes to them
     useSession.ts        Current Supabase session, useProfile.ts the user's username
     schema.test.ts       Tests for all migrations in PGlite
-  pages/                 Trip list, trip, sign-in, account setup, account settings
-  components/            UI building blocks (Dialog, forms, lists, SlideToConfirm, PartyLayer, …)
+  pages/                 Trip list, trip, activity, friends, sign-in, account setup, account settings
+  components/            UI building blocks (AppNav tab bar, Tabs, Dialog, forms, lists, SlideToConfirm, …)
   trips.ts               Trips and people: create, edit, validate
   expense-draft.ts       Form logic for expenses
+  expense-filter.ts      Search and category filter on the trip page
+  overview.ts            Activity feed and friends list across all trips
   receipt-image.ts       Shrinks receipt photos before uploading, useReceiptDraft.ts the photo in the form
   people.ts              Names in the UI ("You" for the signed-in user)
   permissions.ts         What the signed-in user may do (mirrors the database rules)
-  router.ts              Hash router: #/, #/trips/<id>, #/account
+  router.ts              Hash router: #/, #/trips/<id>, #/activity, #/friends, #/account
   motion.ts              Helpers for staggered animations
   theme.ts               Light or dark design (System / Light / Dark)
   party.ts, party.css    Easter egg
@@ -296,6 +307,11 @@ they only use the tokens. `src/theme.ts` sets the attribute (System follows `pre
 small script in `index.html` sets it before the first paint, so there is no light flash. Shadows are variables
 (`--elevation-*`) for the same reason; don't use fixed `shadow-[…]` colors.
 
+**Navigation:** on phones (below `sm`, 640 px) `BottomNav` in `src/components/AppNav.tsx` is fixed at the bottom; the
+page content gets bottom padding for it in `App.tsx`. A single trip hides the app header on phones and shows its own
+sticky top bar instead (back, search, trip settings). From `sm` up, `TopNav` shows the tabs in the header. The + in
+the tab bar adds an expense to the open trip, or asks which trip first.
+
 Rules:
 
 - Touch targets are at least 44 px high, focus outlines are visible, icons come from Lucide (no emoji icons).
@@ -331,6 +347,7 @@ Done:
 - [x] Account settings: change username and password, delete account
 - [x] Receipts: a photo of the receipt on an expense (Supabase Storage)
 - [x] Dark mode
+- [x] App layout: tab bar, trip page with tabs, search and category filter, activity and friends
 - [x] Hosting on GitHub Pages
 
 Open:

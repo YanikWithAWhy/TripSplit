@@ -52,11 +52,11 @@ export function SyncErrorBanner({ message, onReload }: { message: string; onRelo
 
 /**
  * Who is signed in (e.g. "@anna", links to the account settings) and a sign-out button.
- * On phones "Sign out" is only an icon, so the header fits next to the logo.
+ * Only on larger screens: on phones the tab bar has an Account tab instead.
  */
 export function AccountMenu({ label, onSignOut }: { label: string; onSignOut: () => void }) {
   return (
-    <div className="flex min-w-0 items-center gap-1">
+    <div className="hidden min-w-0 items-center gap-1 sm:flex">
       <a
         href={accountHref}
         aria-label={`Account settings for ${label}`}
@@ -67,7 +67,7 @@ export function AccountMenu({ label, onSignOut }: { label: string; onSignOut: ()
       </a>
       <button type="button" onClick={onSignOut} aria-label="Sign out" className={`-mr-2 ${buttonGhost}`}>
         <LogOut className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Sign out</span>
+        Sign out
       </button>
     </div>
   )

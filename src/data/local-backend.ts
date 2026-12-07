@@ -1,6 +1,7 @@
 import { demoTrip, remapIds, type Trip } from '../trips'
 import { bestEffort, type TripBackend } from './backend'
 import { createLocalReceipts } from './local-receipts'
+import { newId } from '../ids'
 
 const STORAGE_KEY = 'tripsplit.v2.trips'
 /** Keys of the earlier single-trip version, migrated into the demo trip once. */
@@ -45,13 +46,13 @@ function firstRun(): Trip[] {
   if (Array.isArray(legacyExpenses)) {
     const legacySettlements = readJson(LEGACY_SETTLEMENTS_KEY)
     return [
-      demoTrip(crypto.randomUUID(), now, {
+      demoTrip(newId(), now, {
         expenses: legacyExpenses,
         settlements: Array.isArray(legacySettlements) ? legacySettlements : [],
       }),
     ]
   }
-  return [remapIds(demoTrip('', now), () => crypto.randomUUID())]
+  return [remapIds(demoTrip('', now), newId)]
 }
 
 /** Saves all trips in this browser's localStorage. Used when no Supabase project is configured. */

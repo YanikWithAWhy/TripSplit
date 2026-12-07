@@ -1,6 +1,7 @@
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import { labelText } from '../styles'
+import { Card } from './Card'
 import { setThemeChoice, THEME_CHOICES, useThemeChoice, type ThemeChoice } from '../theme'
 import { SegmentPill } from './SegmentPill'
 
@@ -8,6 +9,18 @@ const options: Record<ThemeChoice, { label: string; icon: LucideIcon }> = {
   system: { label: 'System', icon: Monitor },
   light: { label: 'Light', icon: Sun },
   dark: { label: 'Dark', icon: Moon },
+}
+
+/** The theme setting with a short explanation, for the account and settings pages. */
+export function AppearanceCard() {
+  return (
+    <Card title="Appearance">
+      <p className="mb-4 text-sm text-ink-muted">
+        System follows the light or dark setting of your device. Saved on this device.
+      </p>
+      <ThemeSwitch />
+    </Card>
+  )
 }
 
 /** System / Light / Dark as a segmented control. Applies and saves right away, on this device. */

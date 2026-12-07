@@ -2,21 +2,42 @@ import { useMemo, useSyncExternalStore } from 'react'
 
 /**
  * Tiny hash router: "#/" is the trip list, "#/trips/<id>" a single trip,
- * "#/account" the account settings.
+ * "#/activity" the latest changes in all trips, "#/friends" the people you
+ * share trips with, "#/account" the account settings (or, without an account,
+ * the settings of this browser).
  * Hash URLs work on any static host without server configuration.
  */
 
 export type Route =
   | { name: 'trips' }
   | { name: 'trip'; tripId: string }
+  | { name: 'activity' }
+  | { name: 'friends' }
   | { name: 'account' }
+
+/** The tab of the main navigation a page belongs to: a single trip belongs to "Trips". */
+export type NavKey = 'trips' | 'activity' | 'friends' | 'account'
+
+export function navKeyFor(route: Route): NavKey {
+  return route.name === 'trip' ? 'trips' : route.name
+}
 
 export const homeHref = '#/'
 export const tripHref = (tripId: string) => `#/trips/${encodeURIComponent(tripId)}`
+export const activityHref = '#/activity'
+export const friendsHref = '#/friends'
 export const accountHref = '#/account'
 
+const fixedRoutes: [string, Route][] = [
+  [activityHref, { name: 'activity' }],
+  [friendsHref, { name: 'friends' }],
+  [accountHref, { name: 'account' }],
+]
+
 export function parseRoute(hash: string): Route {
-  if (hash.replace(/\/$/, '') === accountHref) return { name: 'account' }
+  const path = hash.replace(/\/$/, '')
+  const fixed = fixedRoutes.find(([href]) => href === path)
+  if (fixed) return fixed[1]
   const match = /^#\/trips\/([^/?#]+)\/?$/.exec(hash)
   if (match) {
     try {

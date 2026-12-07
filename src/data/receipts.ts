@@ -4,6 +4,8 @@
  * Paths look like "<trip id>/<expense id>/<file id>.jpg", the same in both places.
  * All methods throw an Error with a message meant for the user.
  */
+import { newId } from '../ids'
+
 export interface ReceiptStorage {
   /** Saves the photo for this expense and returns its path. */
   upload(tripId: string, expenseId: string, image: Blob): Promise<string>
@@ -17,6 +19,6 @@ export interface ReceiptStorage {
 export const RECEIPTS_BUCKET = 'receipts'
 
 /** Where the photo of an expense goes. Each photo gets a new file, so links never show an old one. */
-export function receiptPath(tripId: string, expenseId: string, fileId: string = crypto.randomUUID()): string {
+export function receiptPath(tripId: string, expenseId: string, fileId: string = newId()): string {
   return `${tripId}/${expenseId}/${fileId}.jpg`
 }

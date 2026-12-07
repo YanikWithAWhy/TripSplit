@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Dialog } from './components/Dialog'
+import { BottomNav, TopNav } from './components/AppNav'
+import { AvatarStack } from './components/Avatar'
+import { Dialog, DialogHeader } from './components/Dialog'
 import { Header } from './components/Header'
 import { PartyLayer } from './components/PartyLayer'
 import { AccountMenu, LoadErrorView, LoadingView, SyncErrorBanner } from './components/StatusViews'
@@ -16,14 +19,18 @@ import { useSession } from './data/useSession'
 import { useLiveUpdates } from './data/useLiveUpdates'
 import { useTripStore } from './data/useTripStore'
 import { AccountPage } from './pages/AccountPage'
+import { ActivityPage } from './pages/ActivityPage'
 import { CompleteAccountPage } from './pages/CompleteAccountPage'
+import { FriendsPage } from './pages/FriendsPage'
 import { SetNewPasswordPage } from './pages/SetNewPasswordPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { SignInPage } from './pages/SignInPage'
 import { TripListPage } from './pages/TripListPage'
 import { TripPage } from './pages/TripPage'
-import { homeHref, navigate, tripHref, useRoute } from './router'
+import { homeHref, navigate, navKeyFor, tripHref, useRoute, type Route } from './router'
 import { buttonSecondary } from './styles'
-import { applyTripDraft, demoTrip, draftInvites, remapIds, type Me, type TripDraft } from './trips'
+import { applyTripDraft, demoTrip, draftInvites, remapIds, type Me, type Trip, type TripDraft } from './trips'
+import { newId } from './ids'
 
 const localBackend = createLocalBackend()
 
@@ -41,6 +48,7 @@ export default function App() {
           backend={localBackend}
           me={null}
           headerRight={<span className="text-xs text-ink-subtle">Saved in this browser</span>}
+          settingsPage={<SettingsPage />}
         />
       )}
       <PartyLayer />
@@ -53,7 +61,6 @@ export default function App() {
  * username/password yet → finish the account. Otherwise → the trips.
  */
 function AccountApp({ client }: { client: SupabaseClient }) {
-  const route = useRoute()
   const session = useSession(client)
   const { recovering, linkError, notice } = useAuthFlow()
   const profile = useProfile(client, session?.user.id)
@@ -101,23 +108,6 @@ function AccountApp({ client }: { client: SupabaseClient }) {
           onProfileSaved={profile.setProfile}
         />
       )
-    } else if (route.name === 'account') {
-      return (
-        <>
-          <Header right={<AccountMenu label={`@${saved.username}`} onSignOut={signOut} />} />
-          <AccountPage
-            client={client}
-            email={session.user.email ?? ''}
-            username={saved.username}
-            onUsernameChanged={(username) => profile.setProfile({ username })}
-            onDeleted={() => {
-              setNotice('Your account has been deleted.')
-              navigate(homeHref)
-            }}
-            onSignOut={signOut}
-          />
-        </>
-      )
     } else {
       return (
         <SocialContext.Provider value={social}>
@@ -126,6 +116,19 @@ function AccountApp({ client }: { client: SupabaseClient }) {
             backend={backend}
             me={{ userId: session.user.id, name: saved.username }}
             headerRight={<AccountMenu label={`@${saved.username}`} onSignOut={signOut} />}
+            settingsPage={
+              <AccountPage
+                client={client}
+                email={session.user.email ?? ''}
+                username={saved.username}
+                onUsernameChanged={(username) => profile.setProfile({ username })}
+                onDeleted={() => {
+                  setNotice('Your account has been deleted.')
+                  navigate(homeHref)
+                }}
+                onSignOut={signOut}
+              />
+            }
           />
         </SocialContext.Provider>
       )
@@ -145,12 +148,27 @@ interface TripAppProps {
   /** The signed-in user, or null in browser-only mode. */
   me: Me | null
   headerRight: ReactNode
+  /** The account page, or without an account the settings of this browser. */
+  settingsPage: ReactNode
 }
 
-function TripApp({ backend, me, headerRight }: TripAppProps) {
+const pageTitles: Record<Exclude<Route['name'], 'trip'>, string> = {
+  trips: 'Tripsplit',
+  activity: 'Activity · Tripsplit',
+  friends: 'Friends · Tripsplit',
+  account: 'Settings · Tripsplit',
+}
+
+const newestFirst = (trips: Trip[]) => [...trips].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+
+function TripApp({ backend, me, headerRight, settingsPage }: TripAppProps) {
   const route = useRoute()
   const { trips, loadState, syncError, dispatch, reload, refresh } = useTripStore(backend)
   const [creatingTrip, setCreatingTrip] = useState(false)
+  /** "Add expense" from outside a trip: first choose the trip. */
+  const [pickingTrip, setPickingTrip] = useState(false)
+  /** The + in the tab bar: the trip whose "Add expense" form should open, counted up per tap. */
+  const [addRequest, setAddRequest] = useState<{ tripId: string; count: number } | null>(null)
   const social = useSocial()
   const [invitations, setInvitations] = useState<IncomingInvitation[]>([])
 
@@ -194,7 +212,13 @@ function TripApp({ backend, me, headerRight }: TripAppProps) {
   }
 
   const trip = route.name === 'trip' ? trips.find((t) => t.id === route.tripId) : undefined
-  const title = trip ? `${trip.name} · Tripsplit` : 'Tripsplit'
+  // Leaving the trip drops the request, so coming back later doesn't open the form again.
+  if (addRequest && !(route.name === 'trip' && route.tripId === addRequest.tripId)) setAddRequest(null)
+  const title = trip
+    ? `${trip.name} · Tripsplit`
+    : route.name === 'account' && me
+      ? 'Account · Tripsplit'
+      : pageTitles[route.name === 'trip' ? 'trips' : route.name]
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -207,7 +231,7 @@ function TripApp({ backend, me, headerRight }: TripAppProps) {
   const now = () => new Date().toISOString()
 
   const createTrip = (draft: TripDraft) => {
-    const draftTrip = applyTripDraft(draft, null, { id: crypto.randomUUID(), now: now() })
+    const draftTrip = applyTripDraft(draft, null, { id: newId(), now: now() })
     // The database sets the owner itself; this keeps the screen right until the next reload.
     const created = me ? { ...draftTrip, createdBy: me.userId } : draftTrip
     const invites = draftInvites(draft)
@@ -219,14 +243,30 @@ function TripApp({ backend, me, headerRight }: TripAppProps) {
 
   // Only offered without accounts: a real account has no use for made-up people.
   const addDemoTrip = () =>
-    dispatch({ type: 'createTrip', trip: remapIds(demoTrip('', now()), () => crypto.randomUUID()) })
+    dispatch({ type: 'createTrip', trip: remapIds(demoTrip('', now()), newId) })
+
+  const requestAdd = (tripId: string) => setAddRequest((r) => ({ tripId, count: (r?.count ?? 0) + 1 }))
+  const addExpenseTo = (tripId: string) => {
+    navigate(tripHref(tripId))
+    requestAdd(tripId)
+  }
+
+  /** The + in the tab bar: straight into the open trip, otherwise pick one first. */
+  const addExpense = () => {
+    if (trip) requestAdd(trip.id)
+    else if (trips.length === 0) setCreatingTrip(true)
+    else if (trips.length === 1) addExpenseTo(trips[0].id)
+    else setPickingTrip(true)
+  }
 
   let content: ReactNode
-  if (loadState === 'failed' && trips.length === 0) {
+  if (route.name === 'account') {
+    content = settingsPage
+  } else if (loadState === 'failed' && trips.length === 0) {
     content = <LoadErrorView message={syncError ?? 'Unknown error.'} onRetry={() => void reload()} />
   } else if (loadState === 'loading' && trips.length === 0) {
     content = <LoadingView label="Loading trips…" />
-  } else if (route.name === 'trips' || route.name === 'account') {
+  } else if (route.name === 'trips') {
     content = (
       <TripListPage
         trips={trips}
@@ -237,6 +277,10 @@ function TripApp({ backend, me, headerRight }: TripAppProps) {
         onAddDemo={me ? undefined : addDemoTrip}
       />
     )
+  } else if (route.name === 'activity') {
+    content = <ActivityPage trips={trips} userId={me?.userId ?? null} />
+  } else if (route.name === 'friends') {
+    content = <FriendsPage trips={trips} userId={me?.userId ?? null} />
   } else if (trip) {
     content = (
       <TripPage
@@ -246,20 +290,53 @@ function TripApp({ backend, me, headerRight }: TripAppProps) {
         me={me}
         onRemoteChange={syncFromServer}
         receipts={backend.receipts}
+        addRequest={addRequest?.tripId === trip.id ? addRequest.count : undefined}
       />
     )
   } else {
     content = <TripNotFound />
   }
 
+  const active = navKeyFor(route)
+  const signedIn = me !== null
+
   return (
     <>
-      <Header right={headerRight} />
-      {content}
+      <Header nav={<TopNav active={active} signedIn={signedIn} />} right={headerRight} hideOnPhones={Boolean(trip)} />
+      {/* Room for the tab bar on phones. */}
+      <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">{content}</div>
+      <BottomNav active={active} signedIn={signedIn} onAdd={addExpense} />
       {syncError && loadState === 'ready' && <SyncErrorBanner message={syncError} onReload={() => void reload()} />}
 
       <Dialog open={creatingTrip} onClose={() => setCreatingTrip(false)} label="New trip">
         <TripForm me={me} onSubmit={createTrip} onCancel={() => setCreatingTrip(false)} />
+      </Dialog>
+
+      <Dialog open={pickingTrip} onClose={() => setPickingTrip(false)} label="Add expense to which trip?">
+        <DialogHeader title="Add expense to…" onClose={() => setPickingTrip(false)} />
+        <ul className="overflow-y-auto p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:p-3">
+          {newestFirst(trips).map((t) => (
+            <li key={t.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setPickingTrip(false)
+                  addExpenseTo(t.id)
+                }}
+                className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors duration-150 hover:bg-raised/60 active:bg-raised"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{t.name}</span>
+                  <span className="block text-sm text-ink-muted">
+                    {t.members.length} {t.members.length === 1 ? 'person' : 'people'}
+                  </span>
+                </span>
+                <AvatarStack names={t.members.map((m) => m.name)} />
+                <ChevronRight className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
       </Dialog>
     </>
   )
