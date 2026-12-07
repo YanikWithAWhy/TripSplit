@@ -58,10 +58,13 @@ export function ExpenseList({ expenses, members, people, onEdit, onClearFilters,
           <section key={day} className="animate-enter" style={stagger(dayIndex, 40)}>
             <h3 className="flex items-baseline justify-between gap-3 px-1">
               <span className={labelText}>{formatDay(day)}</span>
-              <span className="text-sm font-semibold text-ink-muted tabular-nums">
-                <span className="sr-only">Total: </span>
-                {formatCents(dayTotal)}
-              </span>
+              {/* A day with one expense would just repeat its amount. */}
+              {onDay.length > 1 && (
+                <span className="text-sm font-semibold text-ink-muted tabular-nums">
+                  <span className="sr-only">Total: </span>
+                  {formatCents(dayTotal)}
+                </span>
+              )}
             </h3>
             <ul className="mt-2 divide-y divide-line rounded-3xl bg-surface p-2 shadow-card">
               {onDay.map((expense) => {
@@ -87,7 +90,7 @@ export function ExpenseList({ expenses, members, people, onEdit, onClearFilters,
                             </>
                           )}
                         </span>
-                        <span className="block text-sm text-ink-muted">
+                        <span className="block truncate text-sm text-ink-muted">
                           {people.name(expense.paidBy)} paid · {describeSplit(expense.split, members, people)}
                         </span>
                       </span>

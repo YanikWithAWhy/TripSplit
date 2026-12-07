@@ -9,13 +9,24 @@ Lucide icons, Plus Jakarta Sans font (self-hosted via Fontsource). Hosted on Git
 
 ## Features
 
-- **Built like an app.** On phones a tab bar at the bottom: Trips, Activity, Friends and Account, with a big + in the
-  middle to add an expense from anywhere. On larger screens the same tabs sit in the header.
-- **Trip page with tabs:** Expenses (with search and a filter per category), Balances and Settle up (with the number
-  of open payments). The trip's name moves into the top bar while scrolling.
+- **Built like an app.** On phones a tab bar at the bottom: Trips, Activity, Friends and Account. Inside a trip a big
+  + springs up in the middle to add an expense. On larger screens the same tabs sit in the header.
+- **Start screen with your balance:** an animated ring of what you get back (blue) against what you owe (orange)
+  across all trips, like a balance: the ring is open at the bottom, blue grows from the bottom left, orange from the
+  bottom right, and they meet where their ratio puts them (at the tick on top when both are even). Your balance is in
+  the middle and the people (netted per person) are next to it; tap or hover a side to highlight it. Then your trips.
+  Without an account: the totals of all trips.
+- **Trip page, all on one page:** the dates, name and people of the trip; a card with your balance and each of your
+  open payments (tap one to settle it, "All balances" opens the payments and everyone's balance in a sheet); a card
+  with what the trip cost by category (tap a category to filter the expenses); then the expenses by day, with search.
+  On larger screens the two cards sit side by side. The trip's name moves into the top bar while scrolling.
 - **Activity tab:** the latest expenses and repayments of all trips in one list, by day.
 - **Friends tab:** everyone you share a trip with, and what is still open between you, per trip and in total.
-- **Trips, people and expenses.** Split an expense equally, by shares (e.g. 2:1) or by exact amounts, with categories.
+- **Trips, people and expenses.** Adding an expense takes four steps: the amount, who paid and who it's for, the
+  split (equally, by shares, e.g. 2:1, or by exact amounts), then the details: description, category, date and a
+  receipt photo. Description and photo are optional; without a description the expense is named after its category.
+  Editing an expense shows all of this as one form, so a quick fix doesn't mean clicking through the steps again.
+- **Sheets.** On phones dialogs are bottom sheets with a grab handle: pull one down to close it.
 - **Receipts.** Attach a photo of the receipt to an expense, straight from the camera or from your photos. Photos are
   shrunk before uploading and only people on the trip can see them.
 - **Balances and settling up.** Everyone's balance, and suggested payments that even everything out with at most
@@ -253,12 +264,13 @@ src/
     live.ts              Realtime tables, useLiveUpdates.ts subscribes to them
     useSession.ts        Current Supabase session, useProfile.ts the user's username
     schema.test.ts       Tests for all migrations in PGlite
-  pages/                 Trip list, trip, activity, friends, sign-in, account setup, account settings
-  components/            UI building blocks (AppNav tab bar, Tabs, Dialog, forms, lists, SlideToConfirm, …)
+  pages/                 Start screen with the trips, trip, activity, friends, sign-in, account setup and settings
+  components/            UI building blocks (AppNav tab bar, Dialog, forms, lists, BalanceHero, SpendingCard, …)
   trips.ts               Trips and people: create, edit, validate
   expense-draft.ts       Form logic for expenses
   expense-filter.ts      Search and category filter on the trip page
-  overview.ts            Activity feed and friends list across all trips
+  spending.ts            What a trip spent per category
+  overview.ts            Activity feed, friends list and your balance across all trips
   receipt-image.ts       Shrinks receipt photos before uploading, useReceiptDraft.ts the photo in the form
   people.ts              Names in the UI ("You" for the signed-in user)
   permissions.ts         What the signed-in user may do (mirrors the database rules)
@@ -308,23 +320,29 @@ small script in `index.html` sets it before the first paint, so there is no ligh
 (`--elevation-*`) for the same reason; don't use fixed `shadow-[…]` colors.
 
 **Navigation:** on phones (below `sm`, 640 px) `BottomNav` in `src/components/AppNav.tsx` is fixed at the bottom; the
-page content gets bottom padding for it in `App.tsx`. A single trip hides the app header on phones and shows its own
-sticky top bar instead (back, search, trip settings). From `sm` up, `TopNav` shows the tabs in the header. The + in
-the tab bar adds an expense to the open trip, or asks which trip first.
+page content gets bottom padding for it in `App.tsx`. The app header with the logo is hidden on phones (only the
+sign-in pages keep it); a single trip shows its own sticky top bar there instead (back, search, trip settings). From
+`sm` up, `TopNav` shows the tabs in the header. The + in the tab bar only exists inside a trip and adds an expense
+there: the tabs move apart and it springs up (`AddButton`, CSS transitions with `@starting-style`), and leaves again
+on the way out. Larger screens have an "Add expense" button in the trip's top bar instead.
 
 Rules:
 
 - Touch targets are at least 44 px high, focus outlines are visible, icons come from Lucide (no emoji icons).
 - **Motion** is CSS only: `animate-enter` (fade and slide up) with `stagger()` from `src/motion.ts` for lists, dialogs
-  that slide in and fade out, counting amounts and growing balance bars. Everything is switched off for
-  "reduce motion".
+  that slide in and fade out, counting amounts and growing balance bars, form steps that slide in from the side
+  (`animate-step-forward` / `-back`), and both sides of the ring on the start screen growing from the bottom
+  (`@starting-style`). Everything is switched off for "reduce motion".
+- **Charts:** the ring uses `chart-in` / `chart-out` (`stroke-chart-in`, `bg-chart-in` for swatches), checked with a
+  palette validator for contrast and color blindness; the dark theme has its own, slightly darker steps. Text next to
+  a chart keeps the ink colors, and every amount in the chart is also written out in the list beside it.
 - **Mobile layout:** layout grids use `grid-cols-1` on phones, otherwise long truncated text (`truncate`) still widens
   the column. Fieldsets may shrink below their content (set globally in `index.css`). Check new screens at 320 px.
 
-**Easter egg:** tap "Tripsplit" in the top left 5 times within 2 seconds to start party mode: colors, confetti and
-floating emojis. Tap 5 more times to end it. The browser remembers it (`localStorage`). Logic in `src/party.ts`,
-styles in `src/party.css` (only overrides the tokens under `html[data-party]`), confetti and emojis in
-`src/components/PartyLayer.tsx`. Emojis are explicitly allowed here.
+**Easter egg:** tap "Tripsplit" in the top left (on phones the "Trips" tab) 5 times within 2 seconds to start party
+mode: colors, confetti and floating emojis. Tap 5 more times to end it. The browser remembers it (`localStorage`).
+Logic in `src/party.ts`, styles in `src/party.css` (only overrides the tokens under `html[data-party]`), confetti and
+emojis in `src/components/PartyLayer.tsx`. Emojis are explicitly allowed here.
 
 ## Rules for the money logic
 
@@ -347,7 +365,7 @@ Done:
 - [x] Account settings: change username and password, delete account
 - [x] Receipts: a photo of the receipt on an expense (Supabase Storage)
 - [x] Dark mode
-- [x] App layout: tab bar, trip page with tabs, search and category filter, activity and friends
+- [x] App layout: tab bar, trip page, search and category filter, activity and friends
 - [x] Hosting on GitHub Pages
 
 Open:

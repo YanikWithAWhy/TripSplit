@@ -29,7 +29,7 @@ export function SettleUpDetails({ transfer, balances, people, onConfirm, onClose
     <div className="flex min-h-0 flex-1 flex-col">
       <DialogHeader title="Settle up" onClose={onClose} />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
         <div className="flex items-start justify-center gap-3">
           <Person label={from} avatarName={people.realName(transfer.from)} caption={pays} />
           <ArrowRight className="mt-5 size-6 shrink-0 text-ink-muted" aria-hidden="true" />

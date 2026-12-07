@@ -1,23 +1,21 @@
-import { ChevronLeft, ChevronRight, CircleAlert, Plus, Search, Settings2, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, CircleAlert, Plus, Search, Settings2, X } from 'lucide-react'
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { AvatarStack } from '../components/Avatar'
-import { AnimatedAmount } from '../components/AnimatedAmount'
-import { BalanceList } from '../components/BalanceList'
-import { Card } from '../components/Card'
+import { BalanceHero } from '../components/BalanceHero'
 import { Dialog } from '../components/Dialog'
 import { ExpenseDetails } from '../components/ExpenseDetails'
 import { ExpenseForm } from '../components/ExpenseForm'
 import { ExpenseList } from '../components/ExpenseList'
 import { SettleUpDetails } from '../components/SettleUpDetails'
-import { SettleUpList } from '../components/SettleUpList'
-import { TabPanel, Tabs, type TabOption } from '../components/Tabs'
+import { SettleUpSheet } from '../components/SettleUpSheet'
+import { SpendingCard } from '../components/SpendingCard'
 import { TripForm } from '../components/TripForm'
-import { categories } from '../categories'
+import { categoryIcon, categoryLabel } from '../categories'
 import { draftFromExpense, emptyDraft, type NewExpense } from '../expense-draft'
 import { filterExpenses } from '../expense-filter'
 import { newId } from '../ids'
 import { formatDateRange, formatList, todayIso } from '../format'
-import { computeBalances, formatCents, formatSignedCents, settleUp, totalSpent } from '../lib'
+import { computeBalances, settleUp, totalSpent } from '../lib'
 import type { Cents, Expense, ExpenseCategory, MemberId, Transfer } from '../lib'
 import type { TripAction } from '../data/actions'
 import type { ReceiptStorage } from '../data/receipts'
@@ -27,7 +25,8 @@ import { createPeople } from '../people'
 import { stagger } from '../motion'
 import { canEditExpense, canSettle, undoableSettlements } from '../permissions'
 import { homeHref, navigate } from '../router'
-import { buttonGhost, buttonPrimary, buttonSecondary, iconButton, textInput } from '../styles'
+import { spendingByCategory } from '../spending'
+import { buttonGhost, buttonPrimary, buttonSecondary, iconButton, labelText, textInput } from '../styles'
 import { applyTripDraft, draftInvites, findMe, type Me, type Trip, type TripDraft } from '../trips'
 
 interface TripPageProps {
@@ -51,27 +50,29 @@ type ExpenseEditor =
   | { mode: 'new'; id: string }
   | { mode: 'edit'; expense: Expense }
   | { mode: 'view'; expense: Expense }
-/** The payment being settled, with the balances from when the dialog opened. */
+/** The payment being settled, with the balances from when it was picked. */
 type Settling = { transfer: Transfer; balances: Map<MemberId, Cents> }
 
-type TripTab = 'expenses' | 'balances' | 'settle'
-
-/** How long the "Settled up" state stays visible before the dialog closes. */
+/** How long the "Settled up" state stays visible before going back to the payments. */
 const SETTLED_DELAY_MS = 700
 /** Height of the sticky top bar on phones (h-14), so the small title appears once the big one is under it. */
 const TOP_BAR_PX = 56
-const TABS_ID = 'trip'
+/** Up to this many people the header names them all, otherwise it counts them. */
+const NAMED_PEOPLE_MAX = 4
 
-const amountTone = (cents: Cents) => (cents > 0 ? 'text-primary' : cents < 0 ? 'text-negative' : '')
-
+/**
+ * One trip on one page: its name and people, where you stand (with the way to
+ * settle up), what it cost by category, and the expenses by day. Payments and
+ * everyone's balances open in a sheet.
+ */
 export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequest }: TripPageProps) {
   const social = useSocial()
   const [pageError, setPageError] = useState<string | null>(null)
   const { members } = trip
   const [expenseEditor, setExpenseEditor] = useState<ExpenseEditor | null>(null)
+  const [settleOpen, setSettleOpen] = useState(false)
   const [settling, setSettling] = useState<Settling | null>(null)
   const [editingTrip, setEditingTrip] = useState(false)
-  const [tab, setTab] = useState<TripTab>('expenses')
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<ExpenseCategory | null>(null)
@@ -90,13 +91,9 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
     [members, trip.expenses, trip.settlements],
   )
   const transfers = useMemo(() => settleUp(balances), [balances])
+  const spending = useMemo(() => spendingByCategory(trip.expenses), [trip.expenses])
 
-  // Category chips only for categories this trip uses, and only when there is a choice.
-  const usedCategories = useMemo(
-    () => categories.filter((c) => visible.some((e) => (e.category ?? 'other') === c.value)),
-    [visible],
-  )
-  const activeCategory = usedCategories.some((c) => c.value === category) ? category : null
+  const activeCategory = spending.some((c) => c.category === category) ? category : null
   const filtered = useMemo(
     () =>
       filterExpenses(visible, { category: activeCategory, query }, (id) =>
@@ -107,7 +104,6 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
   const filtering = activeCategory !== null || query.trim() !== ''
 
   const total = totalSpent(trip.expenses)
-  const perPerson = Math.round(total / Math.max(1, members.length))
   const leftToSettle = [...balances.values()].reduce((sum, c) => (c > 0 ? sum + c : sum), 0)
   const myBalance = meId ? (balances.get(meId) ?? 0) : null
   const undoable = undoableSettlements(trip, meId, me)
@@ -115,6 +111,12 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
   const needsLink = Boolean(me && !meId)
   const dateRange = formatDateRange(visible.map((e) => e.date))
   const now = () => new Date().toISOString()
+  // You first, then the others in the trip's order.
+  const ordered = meId ? [...members].sort((a, b) => Number(b.id === meId) - Number(a.id === meId)) : members
+  const peopleText =
+    members.length <= NAMED_PEOPLE_MAX
+      ? formatList(ordered.map((m) => people.name(m.id)))
+      : `${members.length} people`
 
   // The small title in the top bar shows once the big one has scrolled away (phones only).
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -136,21 +138,10 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
     setExpenseEditor({ mode: 'new', id: newId() })
   }
 
-  // Switching tabs while the tab bar is stuck to the top: start the new tab at its beginning.
-  const tabsAnchorRef = useRef<HTMLDivElement>(null)
-  const tabsBarRef = useRef<HTMLDivElement>(null)
-  const selectTab = (next: TripTab) => {
-    setTab(next)
-    const anchor = tabsAnchorRef.current
-    const bar = tabsBarRef.current
-    if (anchor && bar && anchor.getBoundingClientRect().top < bar.getBoundingClientRect().top - 1) {
-      anchor.scrollIntoView({ block: 'start' })
-    }
-  }
-
+  const expensesRef = useRef<HTMLElement>(null)
   const openSearch = () => {
     setSearchOpen(true)
-    selectTab('expenses')
+    expensesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   const closeSearch = () => {
     setSearchOpen(false)
@@ -189,6 +180,11 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
     setExpenseEditor(null)
   }
 
+  const closeSettle = () => {
+    setSettleOpen(false)
+    setSettling(null)
+  }
+
   const confirmSettle = () => {
     if (!settling) return
     const current = settling
@@ -198,8 +194,14 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
       tripId: trip.id,
       settlement: { id: newId(), from, to, amountCents: cents, date: now() },
     })
+    // Back to the payments that are left.
     window.setTimeout(() => setSettling((s) => (s === current ? null : s)), SETTLED_DELAY_MS)
   }
+
+  const undoRepayments =
+    undoable.length > 0
+      ? () => dispatch({ type: 'removeSettlements', tripId: trip.id, settlementIds: undoable.map((s) => s.id) })
+      : undefined
 
   const saveTrip = (draft: TripDraft) => {
     const { name, members: updatedMembers } = applyTripDraft(draft, trip, { id: trip.id, now: trip.createdAt })
@@ -228,42 +230,6 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
       setPageError(error instanceof Error ? error.message : 'Something went wrong.')
     }
   }
-
-  const tabs: TabOption<TripTab>[] = [
-    { value: 'expenses', label: 'Expenses' },
-    { value: 'balances', label: 'Balances' },
-    {
-      value: 'settle',
-      label: 'Settle up',
-      badge: transfers.length,
-      badgeLabel: transfers.length === 1 ? 'open payment' : 'open payments',
-    },
-  ]
-
-  /** Label and amount of the balance tile and card: your own balance, or what is left without you. */
-  const balanceLabel =
-    myBalance === null ? 'Left to settle' : myBalance > 0 ? 'You get back' : myBalance < 0 ? 'You owe' : 'Your balance'
-  const balanceAmount =
-    myBalance === null ? (
-      <AnimatedAmount cents={leftToSettle} format={formatCents} />
-    ) : myBalance === 0 ? (
-      'Settled up'
-    ) : (
-      <AnimatedAmount cents={myBalance} format={formatSignedCents} />
-    )
-
-  const owedBy = meId ? transfers.filter((t) => t.to === meId).map((t) => people.realName(t.from)) : []
-  const owesTo = meId ? transfers.filter((t) => t.from === meId).map((t) => people.realName(t.to)) : []
-  const balanceDetail =
-    myBalance !== null && myBalance > 0 && owedBy.length > 0
-      ? `${formatList(owedBy)} still ${owedBy.length === 1 ? 'owes' : 'owe'} you`
-      : myBalance !== null && myBalance < 0 && owesTo.length > 0
-        ? `You still owe ${formatList(owesTo)}`
-        : transfers.length === 0
-          ? 'Everyone is settled up'
-          : myBalance === 0
-            ? "You're even. The others still settle among themselves."
-            : `${transfers.length} ${transfers.length === 1 ? 'payment' : 'payments'} to even out`
 
   return (
     <>
@@ -304,23 +270,21 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
           </div>
         </div>
 
-        <section className="mt-2 animate-enter sm:mt-4">
-          <h1 ref={titleRef} className="text-3xl font-extrabold tracking-[-0.02em] break-words sm:text-4xl">
+        <header className="mt-3 animate-enter sm:mt-6">
+          <p className={labelText}>{dateRange ?? 'No expenses yet'}</p>
+          <h1 ref={titleRef} className="mt-1.5 text-4xl font-extrabold tracking-[-0.03em] break-words sm:text-5xl">
             {trip.name}
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-            <button
-              type="button"
-              onClick={() => setEditingTrip(true)}
-              className="-ml-1.5 inline-flex h-11 items-center gap-2 rounded-full pr-3 pl-1.5 font-medium transition-colors duration-150 hover:bg-raised hover:text-ink"
-            >
-              <AvatarStack names={members.map((m) => m.name)} />
-              {members.length} {members.length === 1 ? 'person' : 'people'}
-              <span className="sr-only">, edit trip</span>
-            </button>
-            {dateRange && <span>{dateRange}</span>}
-          </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => setEditingTrip(true)}
+            className="mt-3 -ml-1.5 inline-flex h-11 max-w-full items-center gap-2.5 rounded-full pr-3 pl-1.5 text-sm font-medium text-ink-muted transition-colors duration-150 hover:bg-raised hover:text-ink"
+          >
+            <AvatarStack names={ordered.map((m) => m.name)} />
+            <span className="truncate">{peopleText}</span>
+            <span className="sr-only">, edit trip</span>
+          </button>
+        </header>
 
         {pageError && (
           <p role="alert" className="mt-4 flex animate-enter items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
@@ -331,7 +295,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
 
         {needsLink && (
           <div
-            className="mt-4 flex animate-enter flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-strong p-4"
+            className="mt-4 flex animate-enter flex-wrap items-center justify-between gap-3 rounded-3xl border border-dashed border-line-strong p-4"
             style={stagger(1)}
           >
             <p className="text-sm">
@@ -344,51 +308,59 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
           </div>
         )}
 
-        <div ref={tabsAnchorRef} className="scroll-mt-14 sm:scroll-mt-16" />
-        <div
-          ref={tabsBarRef}
-          className="sticky top-14 z-[9] -mx-4 mt-3 animate-enter bg-canvas/80 px-4 py-2 backdrop-blur-md sm:top-16 sm:mx-0 sm:px-0"
-          style={stagger(1)}
-        >
-          <Tabs label="Trip" tabs={tabs} value={tab} onChange={selectTab} idPrefix={TABS_ID} />
-        </div>
-
-        <TabPanel idPrefix={TABS_ID} value="expenses" selected={tab === 'expenses'} className="mt-3">
-          <section aria-label="Summary" className="grid animate-enter grid-cols-2 gap-3" style={stagger(2)}>
-            <div className="rounded-3xl bg-highlight p-4 text-on-highlight shadow-primary sm:p-5">
-              <p className="text-xs font-semibold tracking-[0.12em] text-on-highlight/85 uppercase">Total</p>
-              <p className="mt-2 text-xl font-extrabold tracking-[-0.02em] tabular-nums min-[400px]:text-2xl sm:text-3xl">
-                <AnimatedAmount cents={total} format={formatCents} />
-              </p>
-              <p className="mt-1 text-sm text-on-highlight/85">
-                {visible.length} {visible.length === 1 ? 'expense' : 'expenses'}
-                <span className="block tabular-nums">{formatCents(perPerson)} per person</span>
-              </p>
+        {visible.length > 0 && (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex animate-enter" style={stagger(1)}>
+              <BalanceHero
+                myBalance={myBalance}
+                meId={meId}
+                leftToSettle={leftToSettle}
+                transfers={transfers}
+                people={people}
+                onOpen={() => setSettleOpen(true)}
+                onSettle={(transfer) => {
+                  setSettling({ transfer, balances })
+                  setSettleOpen(true)
+                }}
+                onUndo={undoRepayments}
+              />
             </div>
-            <div aria-live="polite" className="flex">
+            <div className="flex animate-enter" style={stagger(2)}>
+              <SpendingCard
+                total={total}
+                count={visible.length}
+                spending={spending}
+                active={activeCategory}
+                onSelect={setCategory}
+              />
+            </div>
+          </div>
+        )}
+
+        <section ref={expensesRef} aria-labelledby="expenses-heading" className="mt-10 scroll-mt-16 sm:scroll-mt-6">
+          <div className="flex min-h-11 animate-enter flex-wrap items-center justify-between gap-x-4 gap-y-2" style={stagger(3)}>
+            <h2 id="expenses-heading" className="text-xl font-bold tracking-tight">
+              Expenses{' '}
+              <span className="font-medium text-ink-muted tabular-nums">
+                {filtering ? `${filtered.length} of ${visible.length}` : visible.length}
+              </span>
+            </h2>
+            {activeCategory && (
               <button
                 type="button"
-                onClick={() => selectTab('balances')}
-                className="flex w-full flex-col rounded-3xl bg-surface p-4 text-left shadow-card transition-[box-shadow,scale] duration-150 hover:shadow-lift active:scale-[0.98] sm:p-5"
+                onClick={() => setCategory(null)}
+                className="inline-flex h-11 animate-enter items-center gap-1.5 rounded-full bg-primary-soft pr-3 pl-3.5 text-sm font-semibold text-primary transition-opacity duration-150 hover:opacity-80"
               >
-                <span className="text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">{balanceLabel}</span>
-                <span
-                  className={`mt-2 text-xl font-extrabold tracking-[-0.02em] tabular-nums min-[400px]:text-2xl sm:text-3xl ${
-                    myBalance === null ? '' : amountTone(myBalance)
-                  }`}
-                >
-                  {balanceAmount}
-                </span>
-                <span className="mt-auto flex items-center gap-0.5 pt-1 text-sm font-semibold text-primary">
-                  Balances
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </span>
+                {createElement(categoryIcon(activeCategory), { className: 'size-4', strokeWidth: 2, 'aria-hidden': true })}
+                {categoryLabel(activeCategory)}
+                <X className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                <span className="sr-only">: show all categories</span>
               </button>
-            </div>
-          </section>
+            )}
+          </div>
 
           {searchOpen && (
-            <div className="mt-4 flex animate-enter items-center gap-2">
+            <div className="mt-3 flex animate-enter items-center gap-2">
               <label className="relative min-w-0 flex-1">
                 <span className="sr-only">Search expenses</span>
                 <Search
@@ -413,26 +385,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
             </div>
           )}
 
-          {usedCategories.length > 1 && (
-            <div
-              role="group"
-              aria-label="Filter by category"
-              className="-mx-4 mt-4 flex animate-enter gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
-              style={stagger(3)}
-            >
-              <FilterChip pressed={activeCategory === null} onClick={() => setCategory(null)}>
-                All
-              </FilterChip>
-              {usedCategories.map(({ value, label, icon: Icon }) => (
-                <FilterChip key={value} pressed={activeCategory === value} onClick={() => setCategory(value)}>
-                  <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
-                  {label}
-                </FilterChip>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-5" style={stagger(3)}>
+          <div className="mt-4" style={stagger(4)}>
             <ExpenseList
               expenses={filtered}
               members={members}
@@ -442,57 +395,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
               onAdd={startNewExpense}
             />
           </div>
-        </TabPanel>
-
-        <TabPanel idPrefix={TABS_ID} value="balances" selected={tab === 'balances'} className="mt-3 space-y-4">
-          <div aria-live="polite" className="animate-enter rounded-3xl bg-highlight p-5 text-on-highlight shadow-primary sm:p-6">
-            <p className="text-xs font-semibold tracking-[0.12em] text-on-highlight/85 uppercase">{balanceLabel}</p>
-            <p className="mt-2 text-4xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-5xl">{balanceAmount}</p>
-            <p className="mt-2 text-sm text-on-highlight/85">{balanceDetail}</p>
-            {transfers.length > 0 && (
-              <button
-                type="button"
-                onClick={() => selectTab('settle')}
-                className="mt-5 inline-flex h-11 items-center gap-1.5 rounded-full bg-on-highlight pr-4 pl-5 text-sm font-bold text-highlight transition-[scale,opacity] duration-150 hover:opacity-90 active:scale-[0.97]"
-              >
-                Settle up
-                <ChevronRight className="size-4" strokeWidth={2.5} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <div className="animate-enter" style={stagger(1, 60)}>
-            <Card title="Everyone">
-              <BalanceList members={members} balances={balances} people={people} />
-            </Card>
-          </div>
-        </TabPanel>
-
-        <TabPanel idPrefix={TABS_ID} value="settle" selected={tab === 'settle'} className="mt-3 space-y-3">
-          <div className="animate-enter">
-            <Card title="Suggested payments" meta={leftToSettle > 0 ? `${formatCents(leftToSettle)} in total` : undefined}>
-              <SettleUpList
-                transfers={transfers}
-                people={people}
-                onSettle={(transfer) => setSettling({ transfer, balances })}
-                canSettle={(transfer) => canSettle(transfer, meId, me)}
-                needsLink={needsLink}
-                onUndo={
-                  undoable.length > 0
-                    ? () =>
-                        dispatch({
-                          type: 'removeSettlements',
-                          tripId: trip.id,
-                          settlementIds: undoable.map((s) => s.id),
-                        })
-                    : undefined
-                }
-              />
-            </Card>
-          </div>
-          {transfers.length > 1 && (
-            <p className="px-1 text-sm text-ink-muted">The fewest payments that even everyone out.</p>
-          )}
-        </TabPanel>
+        </section>
       </main>
 
       <Dialog
@@ -533,16 +436,30 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
         )}
       </Dialog>
 
-      <Dialog open={settling !== null} onClose={() => setSettling(null)} label="Settle up">
-        {settling && (
-          <SettleUpDetails
-            transfer={settling.transfer}
-            balances={settling.balances}
-            people={people}
-            onConfirm={confirmSettle}
-            onClose={() => setSettling(null)}
-          />
-        )}
+      <Dialog open={settleOpen} onClose={closeSettle} label="Settle up">
+        {settleOpen &&
+          (settling ? (
+            <SettleUpDetails
+              transfer={settling.transfer}
+              balances={settling.balances}
+              people={people}
+              onConfirm={confirmSettle}
+              onClose={closeSettle}
+            />
+          ) : (
+            <SettleUpSheet
+              transfers={transfers}
+              members={members}
+              balances={balances}
+              people={people}
+              leftToSettle={leftToSettle}
+              onSettle={(transfer) => setSettling({ transfer, balances })}
+              canSettle={(transfer) => canSettle(transfer, meId, me)}
+              needsLink={needsLink}
+              onUndo={undoRepayments}
+              onClose={closeSettle}
+            />
+          ))}
       </Dialog>
 
       <Dialog open={editingTrip} onClose={() => setEditingTrip(false)} label="Trip settings">
@@ -556,22 +473,5 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts, addRequ
         />
       </Dialog>
     </>
-  )
-}
-
-function FilterChip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={`inline-flex h-11 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 ${
-        pressed
-          ? 'border-primary bg-primary-soft text-primary'
-          : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink'
-      }`}
-    >
-      {children}
-    </button>
   )
 }

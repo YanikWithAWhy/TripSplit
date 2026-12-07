@@ -1,9 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { BottomNav, TopNav } from './components/AppNav'
-import { AvatarStack } from './components/Avatar'
-import { Dialog, DialogHeader } from './components/Dialog'
+import { Dialog } from './components/Dialog'
 import { Header } from './components/Header'
 import { PartyLayer } from './components/PartyLayer'
 import { AccountMenu, LoadErrorView, LoadingView, SyncErrorBanner } from './components/StatusViews'
@@ -29,7 +27,7 @@ import { TripListPage } from './pages/TripListPage'
 import { TripPage } from './pages/TripPage'
 import { homeHref, navigate, navKeyFor, tripHref, useRoute, type Route } from './router'
 import { buttonSecondary } from './styles'
-import { applyTripDraft, demoTrip, draftInvites, remapIds, type Me, type Trip, type TripDraft } from './trips'
+import { applyTripDraft, demoTrip, draftInvites, remapIds, type Me, type TripDraft } from './trips'
 import { newId } from './ids'
 
 const localBackend = createLocalBackend()
@@ -72,7 +70,10 @@ function AccountApp({ client }: { client: SupabaseClient }) {
   }
 
   let content: ReactNode
+  /** Loading screens skip the header on phones, so it doesn't flash up before the trips (which have none there). */
+  let loading = false
   if (session === undefined) {
+    loading = true
     content = <LoadingView />
   } else if (session === null) {
     content = (
@@ -91,6 +92,7 @@ function AccountApp({ client }: { client: SupabaseClient }) {
       <SetNewPasswordPage client={client} email={session.user.email ?? ''} onDone={() => markPasswordRecovery(false)} />
     )
   } else if (profile.state.status === 'loading') {
+    loading = true
     content = <LoadingView />
   } else if (profile.state.status === 'failed') {
     content = <LoadErrorView title="Couldn't load your account" message={profile.state.message} onRetry={profile.retry} />
@@ -137,7 +139,7 @@ function AccountApp({ client }: { client: SupabaseClient }) {
 
   return (
     <>
-      <Header />
+      <Header hideOnPhones={loading} />
       {content}
     </>
   )
@@ -159,14 +161,10 @@ const pageTitles: Record<Exclude<Route['name'], 'trip'>, string> = {
   account: 'Settings · Tripsplit',
 }
 
-const newestFirst = (trips: Trip[]) => [...trips].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-
 function TripApp({ backend, me, headerRight, settingsPage }: TripAppProps) {
   const route = useRoute()
   const { trips, loadState, syncError, dispatch, reload, refresh } = useTripStore(backend)
   const [creatingTrip, setCreatingTrip] = useState(false)
-  /** "Add expense" from outside a trip: first choose the trip. */
-  const [pickingTrip, setPickingTrip] = useState(false)
   /** The + in the tab bar: the trip whose "Add expense" form should open, counted up per tap. */
   const [addRequest, setAddRequest] = useState<{ tripId: string; count: number } | null>(null)
   const social = useSocial()
@@ -245,19 +243,10 @@ function TripApp({ backend, me, headerRight, settingsPage }: TripAppProps) {
   const addDemoTrip = () =>
     dispatch({ type: 'createTrip', trip: remapIds(demoTrip('', now()), newId) })
 
-  const requestAdd = (tripId: string) => setAddRequest((r) => ({ tripId, count: (r?.count ?? 0) + 1 }))
-  const addExpenseTo = (tripId: string) => {
-    navigate(tripHref(tripId))
-    requestAdd(tripId)
-  }
-
-  /** The + in the tab bar: straight into the open trip, otherwise pick one first. */
-  const addExpense = () => {
-    if (trip) requestAdd(trip.id)
-    else if (trips.length === 0) setCreatingTrip(true)
-    else if (trips.length === 1) addExpenseTo(trips[0].id)
-    else setPickingTrip(true)
-  }
+  /** The + in the tab bar, only shown in a trip: opens its "Add expense" form. */
+  const addExpense = trip
+    ? () => setAddRequest((r) => ({ tripId: trip.id, count: (r?.count ?? 0) + 1 }))
+    : undefined
 
   let content: ReactNode
   if (route.name === 'account') {
@@ -270,7 +259,7 @@ function TripApp({ backend, me, headerRight, settingsPage }: TripAppProps) {
     content = (
       <TripListPage
         trips={trips}
-        userId={me?.userId ?? null}
+        me={me}
         invitations={invitations}
         onRespond={respondToInvitation}
         onNewTrip={() => setCreatingTrip(true)}
@@ -302,7 +291,8 @@ function TripApp({ backend, me, headerRight, settingsPage }: TripAppProps) {
 
   return (
     <>
-      <Header nav={<TopNav active={active} signedIn={signedIn} />} right={headerRight} hideOnPhones={Boolean(trip)} />
+      {/* On phones the tab bar at the bottom does the header's job. */}
+      <Header nav={<TopNav active={active} signedIn={signedIn} />} right={headerRight} hideOnPhones />
       {/* Room for the tab bar on phones. */}
       <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">{content}</div>
       <BottomNav active={active} signedIn={signedIn} onAdd={addExpense} />
@@ -312,32 +302,6 @@ function TripApp({ backend, me, headerRight, settingsPage }: TripAppProps) {
         <TripForm me={me} onSubmit={createTrip} onCancel={() => setCreatingTrip(false)} />
       </Dialog>
 
-      <Dialog open={pickingTrip} onClose={() => setPickingTrip(false)} label="Add expense to which trip?">
-        <DialogHeader title="Add expense to…" onClose={() => setPickingTrip(false)} />
-        <ul className="overflow-y-auto p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:p-3">
-          {newestFirst(trips).map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setPickingTrip(false)
-                  addExpenseTo(t.id)
-                }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors duration-150 hover:bg-raised/60 active:bg-raised"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{t.name}</span>
-                  <span className="block text-sm text-ink-muted">
-                    {t.members.length} {t.members.length === 1 ? 'person' : 'people'}
-                  </span>
-                </span>
-                <AvatarStack names={t.members.map((m) => m.name)} />
-                <ChevronRight className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Dialog>
     </>
   )
 }

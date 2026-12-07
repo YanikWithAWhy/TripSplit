@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * Easter egg: tap the "Tripsplit" logo 5 times quickly and the whole UI turns
- * absurdly colourful (styles in party.css, keyed off <html data-party>).
+ * Easter egg: tap the "Tripsplit" logo (on phones the "Trips" tab) 5 times
+ * quickly and the whole UI turns absurdly colourful (styles in party.css,
+ * keyed off <html data-party>).
  * Remembered in this browser; 5 more taps end the party.
  */
 

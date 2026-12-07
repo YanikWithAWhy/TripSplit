@@ -39,6 +39,14 @@
   --color-thumb: #ffffff;
 
   /*
+   * Chart marks (the balance ring on the start screen): money coming to you and money you
+   * pay. Checked with the dataviz palette validator against the card color (lightness band,
+   * color-blind separation, 3:1 contrast). Marks only; text stays in the ink colors.
+   */
+  --color-chart-in: #0369a1;
+  --color-chart-out: #c2410c;
+
+  /*
    * Motion. One easing for things that arrive (fast start, soft landing) and
    * short durations: 150 ms for small feedback, ~300 ms for things that move.
    */
@@ -49,11 +57,36 @@
   --animate-enter: enter 380ms var(--ease-out-soft) both;
   /* Small "pop" for confirmations (check marks). */
   --animate-pop: pop 420ms var(--ease-spring) both;
+  /* The next step of a form slides in from the side it comes from. */
+  --animate-step-forward: step-forward 300ms var(--ease-out-soft) both;
+  --animate-step-back: step-back 300ms var(--ease-out-soft) both;
 
   @keyframes enter {
     from {
       opacity: 0;
       translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes step-forward {
+    from {
+      opacity: 0;
+      translate: 40px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes step-back {
+    from {
+      opacity: 0;
+      translate: -40px 0;
     }
     to {
       opacity: 1;
@@ -132,6 +165,10 @@ html[data-theme='dark'] {
   --color-negative-soft: #33231a;
 
   --color-thumb: #3a3a3e;
+
+  /* One step darker than primary/negative: the lighter ones are too bright for chart marks. */
+  --color-chart-in: #0ea5e9;
+  --color-chart-out: #f0681a;
 
   /* Shadows barely show on dark, so cards get a faint light edge instead. */
   --elevation-card: 0 0 0 1px rgb(255 255 255 / 0.05), 0 8px 24px rgb(0 0 0 / 0.4);

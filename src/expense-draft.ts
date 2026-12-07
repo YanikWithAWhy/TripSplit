@@ -1,3 +1,4 @@
+import { categoryLabel } from './categories'
 import { computeShares, ExpenseError, formatCents, parseAmount } from './lib'
 import type { Cents, Expense, ExpenseCategory, Member, MemberId, SplitSpec } from './lib'
 
@@ -9,6 +10,7 @@ import type { Cents, Expense, ExpenseCategory, Member, MemberId, SplitSpec } fro
 export type SplitType = SplitSpec['type']
 
 export interface ExpenseDraft {
+  /** Optional: an empty description falls back to the category's name (see expenseTitle). */
   title: string
   /** Raw input, e.g. "12.50" or "12,50". */
   amount: string
@@ -17,16 +19,39 @@ export interface ExpenseDraft {
   date: string
   category: ExpenseCategory
   splitType: SplitType
-  /** Members taking part in an equal split. */
-  included: MemberId[]
-  /** Integer weights for a split by shares. 0 = not involved. */
+  /** Who the expense is for (the form's second step). Every split type divides between them. */
+  participants: MemberId[]
+  /** Integer weights for a split by shares, read for the participants. 0 = no share. */
   weights: Record<MemberId, number>
-  /** Raw amount inputs for an exact split. Empty = 0. */
+  /** Raw amount inputs for an exact split, read for the participants. Empty = 0. */
   exact: Record<MemberId, string>
 }
 
-export type DraftField = 'amount' | 'title' | 'paidBy' | 'date' | 'split'
+export type DraftField = 'amount' | 'title' | 'date' | 'paidBy' | 'people' | 'split'
 export type DraftErrors = Partial<Record<DraftField, string>>
+
+/**
+ * The form's four steps: how much, who paid and for whom, how it's split, and
+ * the details (description, category, date and receipt photo).
+ */
+export type ExpenseStep = 'amount' | 'people' | 'split' | 'details'
+export const expenseSteps: ExpenseStep[] = ['amount', 'people', 'split', 'details']
+export const stepFields: Record<ExpenseStep, DraftField[]> = {
+  amount: ['amount'],
+  people: ['paidBy', 'people'],
+  split: ['split'],
+  details: ['title', 'date'],
+}
+
+/** The name the expense is saved under: its description, or else its category ("Food & drink"). */
+export function expenseTitle(draft: Pick<ExpenseDraft, 'title' | 'category'>): string {
+  return draft.title.trim() || categoryLabel(draft.category)
+}
+
+/** The first step with an error, to go back to when saving fails. */
+export function firstStepWithError(errors: DraftErrors): ExpenseStep | null {
+  return expenseSteps.find((step) => stepFields[step].some((field) => errors[field])) ?? null
+}
 export type NewExpense = Omit<Expense, 'id'>
 export type DraftResult = { ok: true; value: NewExpense } | { ok: false; errors: DraftErrors }
 
@@ -48,7 +73,7 @@ export function emptyDraft(members: Member[], today: string, payerId?: MemberId 
     date: today,
     category: 'other',
     splitType: 'equal',
-    included: members.map((m) => m.id),
+    participants: members.map((m) => m.id),
     weights: Object.fromEntries(members.map((m) => [m.id, 1])),
     exact: Object.fromEntries(members.map((m) => [m.id, ''])),
   }
@@ -57,7 +82,8 @@ export function emptyDraft(members: Member[], today: string, payerId?: MemberId 
 export function draftFromExpense(expense: Expense, members: Member[]): ExpenseDraft {
   const draft: ExpenseDraft = {
     ...emptyDraft(members, expense.date),
-    title: expense.title,
+    // A title that is just the category's name came from leaving the description empty.
+    title: expense.title === categoryLabel(expense.category) ? '' : expense.title,
     amount: centsToInput(expense.amountCents),
     paidBy: expense.paidBy,
     category: expense.category ?? 'other',
@@ -65,22 +91,19 @@ export function draftFromExpense(expense: Expense, members: Member[]): ExpenseDr
   }
 
   const { split } = expense
+  const ids = members.map((m) => m.id)
   switch (split.type) {
     case 'equal':
-      draft.included = members.map((m) => m.id).filter((id) => split.memberIds.includes(id))
+      draft.participants = ids.filter((id) => split.memberIds.includes(id))
       break
     case 'shares':
-      draft.weights = Object.fromEntries(
-        members.map((m) => [m.id, split.shares.find((s) => s.memberId === m.id)?.weight ?? 0]),
-      )
+      draft.participants = ids.filter((id) => split.shares.some((s) => s.memberId === id && s.weight > 0))
+      // People left out keep 1 share, ready in case they're added back.
+      for (const s of split.shares) draft.weights[s.memberId] = s.weight
       break
     case 'exact':
-      draft.exact = Object.fromEntries(
-        members.map((m) => {
-          const cents = split.amounts.find((a) => a.memberId === m.id)?.cents ?? 0
-          return [m.id, cents > 0 ? centsToInput(cents) : '']
-        }),
-      )
+      draft.participants = ids.filter((id) => split.amounts.some((a) => a.memberId === id && a.cents > 0))
+      for (const a of split.amounts) if (a.cents > 0) draft.exact[a.memberId] = centsToInput(a.cents)
       break
   }
   return draft
@@ -91,22 +114,28 @@ export function centsToInput(cents: Cents): string {
   return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`
 }
 
+/** The participants, in the group's order. */
+function participantsOf(draft: ExpenseDraft, members: Member[]): Member[] {
+  return members.filter((m) => draft.participants.includes(m.id))
+}
+
 function exactAmounts(draft: ExpenseDraft, members: Member[]) {
-  return members.map((member) => {
+  return participantsOf(draft, members).map((member) => {
     const raw = (draft.exact[member.id] ?? '').trim()
     return { member, cents: raw === '' ? 0 : parseAmount(raw) }
   })
 }
 
-/** Turns the draft's split settings into a SplitSpec. Members always keep the group's order. */
+/** Turns the draft's split settings into a SplitSpec, between the participants in the group's order. */
 export function buildSplit(draft: ExpenseDraft, members: Member[]): SplitSpec {
+  const taking = participantsOf(draft, members)
   switch (draft.splitType) {
     case 'equal':
-      return { type: 'equal', memberIds: members.filter((m) => draft.included.includes(m.id)).map((m) => m.id) }
+      return { type: 'equal', memberIds: taking.map((m) => m.id) }
     case 'shares':
       return {
         type: 'shares',
-        shares: members
+        shares: taking
           .map((m) => ({ memberId: m.id, weight: draft.weights[m.id] ?? 0 }))
           .filter((s) => s.weight > 0),
       }
@@ -135,10 +164,8 @@ export function validateDraft(draft: ExpenseDraft, members: Member[]): DraftResu
     errors.amount = 'The amount must be greater than 0.'
   }
 
-  const title = draft.title.trim()
-  if (title === '') {
-    errors.title = 'Add a short description.'
-  } else if (title.length > MAX_TITLE_LENGTH) {
+  const title = expenseTitle(draft)
+  if (title.length > MAX_TITLE_LENGTH) {
     errors.title = `Keep it under ${MAX_TITLE_LENGTH} characters.`
   }
 
@@ -150,13 +177,20 @@ export function validateDraft(draft: ExpenseDraft, members: Member[]): DraftResu
     errors.date = 'Choose a date.'
   }
 
+  if (participantsOf(draft, members).length === 0) {
+    errors.people = 'Choose at least one person.'
+  }
+
   let split: SplitSpec | null = null
   try {
     split = buildSplit(draft, members)
-    if ((split.type === 'equal' && split.memberIds.length === 0) || (split.type === 'shares' && split.shares.length === 0)) {
-      throw new ExpenseError('Choose at least one person to split with.')
+    if (errors.people) {
+      // Nothing to split yet; the people step says why.
+      split = null
+    } else if (split.type === 'shares' && split.shares.length === 0) {
+      throw new ExpenseError('Give at least one person a share.')
     }
-    if (amountCents) {
+    if (amountCents && split) {
       if (split.type === 'exact') {
         const assigned = split.amounts.reduce((sum, a) => sum + a.cents, 0)
         if (assigned < amountCents) {

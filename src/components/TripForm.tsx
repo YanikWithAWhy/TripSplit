@@ -271,7 +271,7 @@ export function TripForm({ trip, me, onSubmit, onCancel, onDelete, onLeave }: Tr
     <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogHeader title={trip ? 'Trip settings' : 'New trip'} onClose={onCancel} />
 
-      <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-6 sm:px-6">
+      <div className="relative min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-6 sm:px-6">
         <div>
           <label htmlFor={nameId} className={labelText}>
             Trip name

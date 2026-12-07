@@ -154,3 +154,41 @@ export function friendsOverview(trips: Trip[], userId: string | null): Friend[] 
   const open = (f: Friend) => Math.abs(f.withYou ?? f.balance)
   return [...friends.values()].sort((a, b) => open(b) - open(a) || a.name.localeCompare(b.name))
 }
+
+/** Your own money across all trips, for the start screen. */
+export interface BalanceSummary {
+  /** Your balances summed over all trips: positive means you get money back overall. */
+  net: Cents
+  /** What others still pay you, netted per person across trips. */
+  owedToYou: Cents
+  /** What you still pay others, netted per person across trips (a positive amount). */
+  youOwe: Cents
+  /** People with money still open between you, biggest amount first. */
+  open: Friend[]
+  /** Trips you're part of. */
+  tripCount: number
+  /** Of those, the trips where money is still open between you and someone. */
+  openTripCount: number
+}
+
+/** The friends list summed up from your side: what you get back and owe in all trips. */
+export function balanceSummary(trips: Trip[], userId: string): BalanceSummary {
+  const friends = friendsOverview(trips, userId)
+  let owedToYou = 0
+  let youOwe = 0
+  const openTrips = new Set<string>()
+  for (const friend of friends) {
+    const withYou = friend.withYou ?? 0
+    if (withYou > 0) owedToYou += withYou
+    else youOwe -= withYou
+    for (const trip of friend.trips) if ((trip.withYou ?? 0) !== 0) openTrips.add(trip.tripId)
+  }
+  return {
+    net: owedToYou - youOwe,
+    owedToYou,
+    youOwe,
+    open: friends.filter((f) => (f.withYou ?? 0) !== 0),
+    tripCount: trips.filter((t) => findMe(t, userId) !== null).length,
+    openTripCount: openTrips.size,
+  }
+}

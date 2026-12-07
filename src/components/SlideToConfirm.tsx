@@ -143,6 +143,7 @@ export function SlideToConfirm({ label, doneLabel, onConfirm }: SlideToConfirmPr
 
         <div
           role="slider"
+          data-no-swipe
           tabIndex={done ? -1 : 0}
           aria-label={label}
           aria-valuemin={0}

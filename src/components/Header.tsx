@@ -8,11 +8,11 @@ interface HeaderProps {
   nav?: ReactNode
   /** The account menu or a storage hint. */
   right?: ReactNode
-  /** Pages with their own top bar on phones (a single trip) hide the header there. */
+  /** Hidden on phones once the tab bar at the bottom takes over (a single trip has its own top bar). */
   hideOnPhones?: boolean
 }
 
-/** Sticky top bar with the logo. */
+/** Sticky top bar with the logo. On phones only on the sign-in pages. */
 export function Header({ nav, right, hideOnPhones = false }: HeaderProps) {
   // Easter egg: 5 quick taps on the logo toggle party mode (see src/party.ts).
   const [countTap] = useState(() => createTapCounter())

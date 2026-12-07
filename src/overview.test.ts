@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activityFeed, friendsOverview, localDay } from './overview'
+import { activityFeed, balanceSummary, friendsOverview, localDay } from './overview'
 import { demoTrip, type Trip } from './trips'
 
 const anna = 'user-anna'
@@ -103,5 +103,43 @@ describe('friendsOverview', () => {
       ['Ben', null, -15133],
       ['Clara', null, -7003],
     ])
+  })
+})
+
+describe('balanceSummary', () => {
+  it('adds up what everyone pays you', () => {
+    const summary = balanceSummary([lakeGarda()], anna)
+    expect(summary).toMatchObject({ net: 49316, owedToYou: 49316, youOwe: 0, tripCount: 1, openTripCount: 1 })
+    expect(summary.open.map((f) => f.name)).toEqual(['David', 'Ben', 'Clara'])
+  })
+
+  it('nets each person across trips, so the parts add up to your balances', () => {
+    // Anna gets back €493.16 at Lake Garda and still owes Ben €40 in Vienna; Ben nets to €111.33 for her.
+    const summary = balanceSummary([vienna(), lakeGarda()], anna)
+    expect(summary).toMatchObject({ net: 45316, owedToYou: 45316, youOwe: 0, tripCount: 2, openTripCount: 2 })
+  })
+
+  it('shows what you owe as a positive amount', () => {
+    const summary = balanceSummary([vienna()], anna)
+    expect(summary).toMatchObject({ net: -4000, owedToYou: 0, youOwe: 4000, openTripCount: 1 })
+    expect(summary.open.map((f) => [f.name, f.withYou])).toEqual([['ben ', -4000]])
+  })
+
+  it("leaves out trips you aren't linked to", () => {
+    const unlinked = demoTrip('other', '2026-05-01T10:00:00.000Z')
+    const summary = balanceSummary([unlinked, vienna()], anna)
+    expect(summary).toMatchObject({ net: -4000, tripCount: 1, openTripCount: 1 })
+  })
+
+  it('is all zero when everything is settled', () => {
+    const settled = { ...vienna(), expenses: [], settlements: [] }
+    expect(balanceSummary([settled], anna)).toEqual({
+      net: 0,
+      owedToYou: 0,
+      youOwe: 0,
+      open: [],
+      tripCount: 1,
+      openTripCount: 0,
+    })
   })
 })

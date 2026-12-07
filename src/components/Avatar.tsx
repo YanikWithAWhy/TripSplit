@@ -15,19 +15,26 @@ export function Avatar({ name, size = 'md' }: { name: string; size?: keyof typeo
   )
 }
 
+interface AvatarStackProps {
+  names: string[]
+  max?: number
+  /** The ring between the initials, in the color of what they sit on. */
+  ring?: 'ring-canvas' | 'ring-surface'
+}
+
 /** Overlapping initials, with "+N" when there are more than `max` people. */
-export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number }) {
+export function AvatarStack({ names, max = 4, ring = 'ring-canvas' }: AvatarStackProps) {
   const shown = names.length > max ? names.slice(0, max - 1) : names
   const hidden = names.length - shown.length
   return (
-    <span aria-hidden="true" className="flex -space-x-2">
+    <span aria-hidden="true" className="flex shrink-0 -space-x-2">
       {shown.map((name, index) => (
-        <span key={`${name}-${index}`} className="rounded-full ring-2 ring-canvas">
+        <span key={`${name}-${index}`} className={`rounded-full ring-2 ${ring}`}>
           <Avatar name={name} size="sm" />
         </span>
       ))}
       {hidden > 0 && (
-        <span className="rounded-full ring-2 ring-canvas">
+        <span className={`rounded-full ring-2 ${ring}`}>
           <span className={`${bubble} ${sizes.sm}`}>+{hidden}</span>
         </span>
       )}
