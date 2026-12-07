@@ -28,7 +28,7 @@ export function TripListPage({ trips, userId, invitations = [], onRespond, onNew
     <main className="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
       <div className="flex animate-enter flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Your trips</h1>
+          <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">Your trips</h1>
           <p className="mt-2 text-ink-muted">
             {trips.length === 0
               ? 'Track and split shared costs.'
@@ -60,7 +60,7 @@ export function TripListPage({ trips, userId, invitations = [], onRespond, onNew
 
       {trips.length === 0 ? (
         <div className="mt-8 flex animate-enter flex-col items-center gap-3 rounded-3xl border border-dashed border-line-strong px-6 py-16 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl border border-line bg-raised">
+          <span className="grid size-14 place-items-center rounded-2xl bg-raised text-primary">
             <Luggage className="size-6" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <h2 className="mt-2 text-lg font-semibold">No trips yet</h2>
@@ -124,7 +124,7 @@ function TripCard({ trip, userId }: { trip: Trip; userId: string | null }) {
   return (
     <a
       href={tripHref(trip.id)}
-      className="group flex h-full flex-col rounded-3xl border border-line bg-surface p-5 transition-colors duration-150 hover:border-line-strong active:bg-raised/40 sm:p-6"
+      className="group flex h-full flex-col rounded-3xl bg-surface p-5 shadow-card transition-[box-shadow,translate] duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 sm:p-6"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">

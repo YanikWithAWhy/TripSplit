@@ -163,7 +163,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
         <section className="mt-4 flex animate-enter flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium tracking-[0.14em] text-ink-subtle uppercase">Trip</p>
-            <h1 className="mt-1.5 text-3xl font-semibold tracking-[-0.02em] break-words sm:text-4xl">{trip.name}</h1>
+            <h1 className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] break-words sm:text-4xl">{trip.name}</h1>
             <p className="mt-2 text-ink-muted">
               {dateRange && `${dateRange} · `}
               {members.length} {members.length === 1 ? 'person' : 'people'}
@@ -184,7 +184,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
         </section>
 
         {pageError && (
-          <p role="alert" className="mt-6 flex animate-enter items-start gap-2 rounded-2xl border border-ink p-3 text-sm font-medium">
+          <p role="alert" className="mt-6 flex animate-enter items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {pageError}
           </p>
@@ -206,20 +206,20 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
         )}
 
         <section aria-label="Summary" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="animate-enter rounded-3xl bg-ink p-5 text-canvas sm:p-6" style={stagger(1)}>
-            <p className="text-xs font-semibold tracking-[0.14em] text-canvas/65 uppercase">Total spent</p>
-            <p className="mt-3 text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-5xl">
+          <div className="animate-enter rounded-3xl bg-primary p-5 text-on-primary shadow-[0_12px_32px_rgb(3_105_161/0.25)] sm:p-6" style={stagger(1)}>
+            <p className="text-xs font-semibold tracking-[0.14em] text-on-primary/85 uppercase">Total spent</p>
+            <p className="mt-3 text-4xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-5xl">
               <AnimatedAmount cents={total} format={formatCents} />
             </p>
             <dl className="mt-6 flex gap-8 text-sm">
               <div>
-                <dt className="text-canvas/65">Avg. per person</dt>
+                <dt className="text-on-primary/85">Avg. per person</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums">
                   <AnimatedAmount cents={perPerson} format={formatCents} />
                 </dd>
               </div>
               <div>
-                <dt className="text-canvas/65">Expenses</dt>
+                <dt className="text-on-primary/85">Expenses</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums">{visible.length}</dd>
               </div>
             </dl>
@@ -227,13 +227,13 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
 
           <div
             aria-live="polite"
-            className="flex animate-enter flex-col rounded-3xl border border-line bg-surface p-5 sm:p-6"
+            className="flex animate-enter flex-col rounded-3xl bg-surface p-5 shadow-card sm:p-6"
             style={stagger(2)}
           >
             {myBalance === null ? (
               <>
                 <p className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">Left to settle</p>
-                <p className="mt-3 text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-5xl">
+                <p className="mt-3 text-4xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-5xl">
                   <AnimatedAmount cents={leftToSettle} format={formatCents} />
                 </p>
               </>
@@ -242,7 +242,11 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
                 <p className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
                   {myBalance > 0 ? 'You get back' : myBalance < 0 ? 'You owe' : 'Your balance'}
                 </p>
-                <p className="mt-3 text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-5xl">
+                <p
+                  className={`mt-3 text-4xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-5xl ${
+                    myBalance > 0 ? 'text-primary' : myBalance < 0 ? 'text-negative' : ''
+                  }`}
+                >
                   {myBalance === 0 ? 'Settled up' : <AnimatedAmount cents={myBalance} format={formatSignedCents} />}
                 </p>
               </>
@@ -296,7 +300,7 @@ export function TripPage({ trip, dispatch, me, onRemoteChange, receipts }: TripP
         type="button"
         onClick={startNewExpense}
         style={stagger(6)}
-        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex h-14 animate-enter items-center gap-2 rounded-full bg-ink px-6 font-semibold text-canvas shadow-[0_8px_32px_rgb(0_0_0/0.7)] transition-[background-color,scale] duration-150 hover:bg-ink/85 active:scale-[0.97] active:bg-ink/70 sm:hidden"
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex h-14 animate-enter items-center gap-2 rounded-full bg-primary px-6 font-bold text-on-primary shadow-fab transition-[background-color,scale] duration-150 hover:bg-primary-strong active:scale-[0.97] active:bg-primary-strong sm:hidden"
       >
         <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
         Add expense

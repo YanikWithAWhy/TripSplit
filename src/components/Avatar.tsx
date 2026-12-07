@@ -4,7 +4,7 @@ const sizes = {
   lg: 'size-16 text-2xl',
 }
 
-const bubble = 'grid shrink-0 place-items-center rounded-full border border-line-strong bg-raised font-semibold text-ink'
+const bubble = 'grid shrink-0 place-items-center rounded-full bg-primary-soft font-bold text-primary'
 
 /** Round initial. Decorative: the name is always shown as text next to it. */
 export function Avatar({ name, size = 'md' }: { name: string; size?: keyof typeof sizes }) {

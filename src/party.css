@@ -14,6 +14,13 @@ html[data-party] {
   --color-ink: #ffffff;
   --color-ink-muted: #ffe066;
   --color-ink-subtle: #7df9ff;
+  --color-primary: #ff4fd8;
+  --color-primary-strong: #ff7ae3;
+  --color-primary-soft: rgb(255 79 216 / 0.22);
+  --color-on-primary: #1b0036;
+  --color-negative: #ffbe0b;
+  --color-negative-soft: rgb(255 190 11 / 0.16);
+  color-scheme: dark;
   --font-sans: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', 'Marker Felt', cursive;
 }
 
@@ -77,8 +84,8 @@ html[data-party] main .rounded-3xl:hover {
   scale: 1.02;
 }
 
-/* Everything white (main buttons, the total card, pills, balance bars) becomes a moving rainbow. */
-html[data-party] .bg-ink {
+/* Everything blue (main buttons, the total card, the logo, balance bars) becomes a moving rainbow. */
+html[data-party] .bg-primary {
   background-image: linear-gradient(90deg, #ff006e, #fb5607, #ffbe0b, #00f5d4, #3a86ff, #8338ec, #ff006e);
   background-size: 400% 100%;
   animation: party-slide 3s linear infinite;
@@ -93,7 +100,7 @@ html[data-party] a:hover {
 
 /* Spinning avatars, bouncing icon tiles */
 /* Avatars only: tab bars and the settle slider are also round, but must keep still. */
-html[data-party] .rounded-full.bg-raised.place-items-center {
+html[data-party] .rounded-full.bg-primary-soft.place-items-center {
   background-image: conic-gradient(#ff006e, #ffbe0b, #00f5d4, #3a86ff, #c77dff, #ff006e);
   animation: party-spin 5s linear infinite;
 }
@@ -117,7 +124,7 @@ html[data-party] header a > span:first-child {
 }
 
 /* The floating button pulses */
-html[data-party] .fixed.bg-ink {
+html[data-party] .fixed.bg-primary {
   animation:
     party-slide 3s linear infinite,
     party-pulse 1.2s ease-in-out infinite;

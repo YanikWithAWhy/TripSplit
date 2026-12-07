@@ -268,7 +268,7 @@ function TripApp({ backend, me, headerRight }: TripAppProps) {
 function TripNotFound() {
   return (
     <main className="animate-enter mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 pt-24 text-center sm:px-6">
-      <h1 className="text-2xl font-semibold">Trip not found</h1>
+      <h1 className="text-2xl font-bold">Trip not found</h1>
       <p className="text-ink-muted">It may have been deleted, or you don't have access to it.</p>
       <a href={homeHref} className={`mt-3 ${buttonSecondary}`}>
         Back to all trips

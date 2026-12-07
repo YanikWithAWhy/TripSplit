@@ -48,7 +48,7 @@ export function ExpenseList({ expenses, members, people, onEdit }: ExpenseListPr
                           onClick={() => onEdit(expense)}
                           className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 py-3 text-left transition-colors duration-150 hover:bg-raised/60 active:bg-raised"
                         >
-                          <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-line bg-raised">
+                          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-raised text-primary">
                             <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ export function ExpenseList({ expenses, members, people, onEdit }: ExpenseListPr
                               {people.name(expense.paidBy)} paid · {describeSplit(expense.split, members, people)}
                             </span>
                           </span>
-                          <span className="shrink-0 font-semibold tabular-nums">{formatCents(expense.amountCents)}</span>
+                          <span className="shrink-0 font-bold tabular-nums">{formatCents(expense.amountCents)}</span>
                         </button>
                       </li>
                     )

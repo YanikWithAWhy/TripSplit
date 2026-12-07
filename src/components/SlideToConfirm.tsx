@@ -110,13 +110,13 @@ export function SlideToConfirm({ label, doneLabel, onConfirm }: SlideToConfirmPr
       <div
         ref={trackRef}
         className={`relative h-16 overflow-hidden rounded-full border select-none transition-colors duration-300 ${
-          done ? 'border-ink bg-ink' : 'border-line-strong bg-raised'
+          done ? 'border-primary bg-primary' : 'border-line bg-raised'
         }`}
       >
         {!done && (
           <div
             aria-hidden="true"
-            className={`absolute inset-0 rounded-full bg-ink/10 ${motion}`}
+            className={`absolute inset-0 rounded-full bg-primary/10 ${motion}`}
             style={{ transform: `translateX(${offset + KNOB + INSET * 2 - trackWidth}px)` }}
           />
         )}
@@ -124,7 +124,7 @@ export function SlideToConfirm({ label, doneLabel, onConfirm }: SlideToConfirmPr
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 flex items-center justify-center gap-2 pl-14 text-sm font-semibold ${
-            done ? 'text-canvas' : 'text-ink-muted'
+            done ? 'text-on-primary' : 'text-ink-muted'
           }`}
           style={done ? undefined : { opacity: Math.max(0, 1 - progress * 1.6) }}
         >
@@ -155,8 +155,8 @@ export function SlideToConfirm({ label, doneLabel, onConfirm }: SlideToConfirmPr
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
           onKeyDown={handleKeyDown}
-          className={`absolute top-1 left-1 grid size-14 touch-none place-items-center rounded-full shadow-[0_2px_12px_rgb(0_0_0/0.5)] ${motion} ${
-            done ? 'bg-canvas text-ink' : 'cursor-grab bg-ink text-canvas active:cursor-grabbing'
+          className={`absolute top-1 left-1 grid size-14 touch-none place-items-center rounded-full shadow-[0_4px_14px_rgb(3_105_161/0.35)] ${motion} ${
+            done ? 'bg-surface text-primary' : 'cursor-grab bg-primary text-on-primary active:cursor-grabbing'
           }`}
           style={{ transform: `translateX(${offset}px)` }}
         >

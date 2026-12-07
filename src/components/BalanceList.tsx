@@ -32,7 +32,11 @@ export function BalanceList({ members, balances, people }: BalanceListProps) {
                 <p className="font-medium">{people.name(member.id)}</p>
                 <p className="text-sm text-ink-muted">{status}</p>
               </div>
-              <p className={`font-semibold tabular-nums ${cents === 0 ? 'text-ink-muted' : ''}`}>
+              <p
+                className={`font-bold tabular-nums ${
+                  cents > 0 ? 'text-primary' : cents < 0 ? 'text-negative' : 'text-ink-muted'
+                }`}
+              >
                 {formatSignedCents(cents)}
               </p>
             </div>
@@ -45,8 +49,8 @@ export function BalanceList({ members, balances, people }: BalanceListProps) {
 }
 
 /**
- * Diverging bar around a center line: solid white to the right for "gets back",
- * grey to the left for "owes". Decorative, the text above says the same.
+ * Diverging bar around a center line: blue to the right for "gets back",
+ * orange to the left for "owes". Decorative, the text above says the same.
  */
 function BalanceBar({ cents, ratio }: { cents: Cents; ratio: number }) {
   return (
@@ -56,7 +60,7 @@ function BalanceBar({ cents, ratio }: { cents: Cents; ratio: number }) {
         // Grows out of the center line when it appears (@starting-style), and when the balance changes.
         <span
           className={`absolute inset-y-0 w-1/2 scale-x-(--ratio) transition-[scale] duration-700 ease-out-soft starting:scale-x-0 ${
-            cents > 0 ? 'left-1/2 origin-left rounded-r-full bg-ink' : 'right-1/2 origin-right rounded-l-full bg-ink-subtle'
+            cents > 0 ? 'left-1/2 origin-left rounded-r-full bg-primary' : 'right-1/2 origin-right rounded-l-full bg-negative'
           }`}
           style={{ '--ratio': ratio } as CSSProperties}
         />

@@ -18,7 +18,7 @@ export function Header({ right }: { right?: ReactNode }) {
           }}
           className="flex touch-manipulation items-center gap-2.5 rounded-lg text-lg font-semibold tracking-tight select-none"
         >
-          <span className="grid size-9 place-items-center rounded-xl bg-ink text-canvas">
+          <span className="grid size-9 place-items-center rounded-xl bg-primary text-on-primary">
             <Split className="size-5" strokeWidth={2.25} aria-hidden="true" />
           </span>
           Tripsplit

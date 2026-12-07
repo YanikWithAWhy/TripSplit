@@ -24,10 +24,10 @@ export function ReceiptImage({ src, label }: { src: ReceiptUrl; label: string })
       href={src.url}
       target="_blank"
       rel="noreferrer"
-      className="group relative block animate-enter overflow-hidden rounded-2xl border border-line bg-raised transition-colors duration-150 hover:border-ink-subtle"
+      className="group relative block animate-enter overflow-hidden rounded-2xl border border-line bg-raised transition-colors duration-150 hover:border-primary/40"
     >
       <img src={src.url} alt={label} className="max-h-72 w-full object-contain" />
-      <span className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/85 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors duration-150 group-hover:border-ink-subtle">
+      <span className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors duration-150 group-hover:border-primary/40">
         <Expand className="size-3.5" aria-hidden="true" />
         Full size
       </span>

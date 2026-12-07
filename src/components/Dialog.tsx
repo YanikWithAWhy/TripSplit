@@ -70,7 +70,7 @@ export function Dialog({ open, onClose, label, children }: DialogProps) {
       }}
       onClose={onClose}
       onTransitionEnd={finishClosing}
-      className="app-dialog m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-3xl border border-line bg-surface p-0 text-ink shadow-2xl open:flex open:flex-col sm:m-auto sm:max-h-[88dvh] sm:max-w-lg sm:rounded-3xl"
+      className="app-dialog m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-surface p-0 text-ink shadow-lift open:flex open:flex-col sm:m-auto sm:max-h-[88dvh] sm:max-w-lg sm:rounded-3xl"
     >
       {open ? children : closing ? kept : null}
     </dialog>

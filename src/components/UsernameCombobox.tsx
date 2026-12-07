@@ -104,7 +104,7 @@ export function UsernameCombobox({
 
   return (
     <div className="relative">
-      <div className="flex items-center rounded-xl border border-line bg-raised pl-4 transition-colors duration-150 focus-within:border-ink has-aria-invalid:border-ink">
+      <div className="flex items-center rounded-xl border border-line bg-raised pl-4 transition-colors duration-150 focus-within:border-primary has-aria-invalid:border-negative">
         <span className="text-ink-muted" aria-hidden="true">
           @
         </span>
@@ -162,7 +162,7 @@ export function UsernameCombobox({
                 }}
                 onMouseEnter={() => setActive(index)}
                 className={`flex min-h-11 cursor-pointer items-center gap-3 px-4 py-2 ${
-                  index === activeIndex ? 'bg-line' : ''
+                  index === activeIndex ? 'bg-primary-soft' : ''
                 }`}
               >
                 <Avatar name={username} size="sm" />

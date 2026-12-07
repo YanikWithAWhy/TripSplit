@@ -27,7 +27,7 @@ export function AccountPage({ client, email, username, onUsernameChanged, onDele
         <ChevronLeft className="size-4" aria-hidden="true" />
         All trips
       </a>
-      <h1 className="mt-4 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Account</h1>
+      <h1 className="mt-4 text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">Account</h1>
       <p className="mt-2 break-all text-ink-muted">{email}</p>
 
       <div className="mt-8 grid grid-cols-1 gap-4">
@@ -58,7 +58,7 @@ function Success({ children }: { children: ReactNode }) {
 function FormError({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-ink p-3 text-sm font-medium">
+    <p role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
       <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       {message}
     </p>
@@ -118,7 +118,7 @@ function UsernameForm({
         <label htmlFor={id} className={`block ${labelText}`}>
           Username
         </label>
-        <div className="mt-2 flex items-center rounded-xl border border-line bg-raised pl-4 transition-colors duration-150 focus-within:border-ink has-aria-invalid:border-ink">
+        <div className="mt-2 flex items-center rounded-xl border border-line bg-raised pl-4 transition-colors duration-150 focus-within:border-primary has-aria-invalid:border-negative">
           <span className="text-ink-muted" aria-hidden="true">
             @
           </span>

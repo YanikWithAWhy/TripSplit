@@ -37,7 +37,7 @@ export function ExpenseDetails({ expense, members, people, receipts, onClose }: 
       <DialogHeader title="Expense" onClose={onClose} />
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-raised">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-raised text-primary">
             {icon}
           </span>
           <div className="min-w-0">

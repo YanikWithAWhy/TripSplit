@@ -98,11 +98,11 @@ export function CompleteAccountPage({
 
   return (
     <main className="animate-enter mx-auto flex min-h-[calc(100dvh-4rem)] max-w-sm flex-col justify-center px-4 py-12">
-      <span className="grid size-14 place-items-center rounded-2xl border border-line bg-raised">
+      <span className="grid size-14 place-items-center rounded-2xl bg-raised text-primary">
         <UserRound className="size-6" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <form onSubmit={submit} noValidate className="mt-6">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Finish your account</h1>
+        <h1 className="text-3xl font-extrabold tracking-[-0.02em]">Finish your account</h1>
         <p className="mt-2 text-ink-muted">
           <span className="font-medium text-ink">{email}</span> is confirmed. Choose a username and a password for
           signing in.
@@ -129,7 +129,7 @@ export function CompleteAccountPage({
             </p>
           ) : (
             <>
-              <div className="mt-2 flex items-center rounded-xl border border-line bg-raised pl-4 transition-colors duration-150 focus-within:border-ink has-aria-invalid:border-ink">
+              <div className="mt-2 flex items-center rounded-xl border border-line bg-raised pl-4 transition-colors duration-150 focus-within:border-primary has-aria-invalid:border-negative">
                 <span className="text-ink-muted" aria-hidden="true">
                   @
                 </span>
@@ -172,7 +172,7 @@ export function CompleteAccountPage({
         )}
 
         {formError && (
-          <p role="alert" className="mt-6 flex items-start gap-2 rounded-2xl border border-ink p-3 text-sm font-medium">
+          <p role="alert" className="mt-6 flex items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {formError}
           </p>

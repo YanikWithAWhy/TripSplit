@@ -134,7 +134,7 @@ export function ExpenseForm({
           <label htmlFor={fieldId('amount')} className={labelText}>
             Amount
           </label>
-          <div className="mt-2 flex items-center gap-2 rounded-2xl border border-line bg-raised px-4 transition-colors duration-150 focus-within:border-ink has-aria-invalid:border-ink">
+          <div className="mt-2 flex items-center gap-2 rounded-2xl border border-line bg-raised px-4 transition-colors duration-150 focus-within:border-primary has-aria-invalid:border-negative">
             <span className="text-3xl font-semibold text-ink-muted" aria-hidden="true">
               €
             </span>
@@ -240,8 +240,8 @@ export function ExpenseForm({
                     className="peer sr-only"
                   />
                   <span
-                    className={`flex h-11 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-300 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink ${
-                      selected ? 'text-canvas' : 'text-ink-muted hover:text-ink'
+                    className={`flex h-11 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-300 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
+                      selected ? 'text-primary' : 'text-ink-muted hover:text-ink'
                     }`}
                   >
                     {t.label}
@@ -323,14 +323,14 @@ interface ChipProps {
   children: ReactNode
 }
 
-/** Radio button that looks like a pill. Selected: white, otherwise outlined. */
+/** Radio button that looks like a pill. Selected: light blue, otherwise outlined. */
 function Chip({ name, checked, onChange, children }: ChipProps) {
   return (
     <label className="cursor-pointer">
       <input type="radio" name={name} checked={checked} onChange={onChange} className="peer sr-only" />
       <span
-        className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink ${
-          checked ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-muted hover:border-ink-subtle hover:text-ink'
+        className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
+          checked ? 'border-primary bg-primary-soft text-primary' : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink'
         }`}
       >
         {children}
@@ -371,7 +371,7 @@ function EqualRows({ members, included, shares, onChange }: EqualRowsProps) {
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggle(m.id)}
-                className="size-5 shrink-0 cursor-pointer accent-white"
+                className="size-5 shrink-0 cursor-pointer accent-primary"
               />
               <span className={`flex-1 font-medium ${checked ? '' : 'text-ink-muted'}`}>{m.name}</span>
               <ShareAmount cents={checked ? shares?.get(m.id) : undefined} />
@@ -461,7 +461,7 @@ function ExactRows({ baseId, members, draft, onChange }: ExactRowsProps) {
               <label htmlFor={inputId} className="flex-1 font-medium">
                 {m.name}
               </label>
-              <div className="flex h-11 w-32 items-center gap-1 rounded-xl border border-line bg-canvas px-3 transition-colors duration-150 focus-within:border-ink">
+              <div className="flex h-11 w-32 items-center gap-1 rounded-xl border border-line bg-surface px-3 transition-colors duration-150 focus-within:border-primary">
                 <span className="text-ink-muted" aria-hidden="true">
                   €
                 </span>

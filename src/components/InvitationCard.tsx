@@ -25,9 +25,9 @@ export function InvitationCard({ invitation, onRespond }: InvitationCardProps) {
   }
 
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-line-strong bg-surface p-5 sm:p-6">
+    <div className="flex h-full flex-col rounded-3xl border border-primary/30 bg-surface p-5 shadow-card sm:p-6">
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-line bg-raised">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-raised text-primary">
           <MailOpen className="size-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -40,7 +40,7 @@ export function InvitationCard({ invitation, onRespond }: InvitationCardProps) {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-ink p-3 text-sm font-medium">
+        <p role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>

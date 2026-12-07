@@ -38,20 +38,20 @@ export function ReceiptField({ id, receipts, draft, disabled }: ReceiptFieldProp
       className="sr-only"
     />
   )
-  const focusRing = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink'
+  const focusRing = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary'
 
   return (
     <div>
       <p className={labelText}>Receipt</p>
       {value.kind === 'none' ? (
         <label
-          className={`mt-2 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong px-4 py-5 text-center transition-colors duration-150 hover:border-ink-subtle hover:bg-raised/60 has-disabled:cursor-wait ${focusRing}`}
+          className={`mt-2 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong px-4 py-5 text-center transition-colors duration-150 hover:border-primary/40 hover:bg-raised/60 has-disabled:cursor-wait ${focusRing}`}
         >
           {fileInput}
           {preparing ? (
             <LoaderCircle className="size-5 animate-spin text-ink-muted" aria-hidden="true" />
           ) : (
-            <Camera className="size-5 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
+            <Camera className="size-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
           )}
           <span className="font-medium">{preparing ? 'Preparing photo…' : 'Add a photo of the receipt'}</span>
           <span className="text-sm text-ink-muted">Optional. Take a picture or choose one from your photos.</span>

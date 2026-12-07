@@ -43,10 +43,10 @@ export function SetNewPasswordPage({ client, email, onDone }: SetNewPasswordPage
   if (saved) {
     return (
       <main className="animate-enter mx-auto flex min-h-[calc(100dvh-4rem)] max-w-sm flex-col justify-center px-4 py-12 text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl border border-line bg-raised">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-raised text-primary">
           <CircleCheck className="size-6" strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight">Password changed</h1>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">Password changed</h1>
         <p className="mt-2 text-ink-muted">Use your new password the next time you sign in.</p>
         <button type="button" onClick={onDone} className={`mx-auto mt-8 ${buttonPrimary}`}>
           Continue to your trips
@@ -57,11 +57,11 @@ export function SetNewPasswordPage({ client, email, onDone }: SetNewPasswordPage
 
   return (
     <main className="animate-enter mx-auto flex min-h-[calc(100dvh-4rem)] max-w-sm flex-col justify-center px-4 py-12">
-      <span className="grid size-14 place-items-center rounded-2xl border border-line bg-raised">
+      <span className="grid size-14 place-items-center rounded-2xl bg-raised text-primary">
         <KeyRound className="size-6" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <form onSubmit={submit} noValidate className="mt-6">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Choose a new password</h1>
+        <h1 className="text-3xl font-extrabold tracking-[-0.02em]">Choose a new password</h1>
         <p className="mt-2 text-ink-muted">
           For <span className="font-medium text-ink">{email}</span>.
         </p>
@@ -78,7 +78,7 @@ export function SetNewPasswordPage({ client, email, onDone }: SetNewPasswordPage
         </div>
 
         {formError && (
-          <p role="alert" className="mt-6 flex items-start gap-2 rounded-2xl border border-ink p-3 text-sm font-medium">
+          <p role="alert" className="mt-6 flex items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {formError}
           </p>

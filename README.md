@@ -1,10 +1,11 @@
 # Tripsplit
 
 A web app for tracking and splitting shared costs, for example on holiday: who paid what, who owes whom, and the
-fewest payments to settle up. Mobile-first, in English, in a black-and-white design. "Tripsplit" is a working title.
+fewest payments to settle up. Mobile-first, in English, in a light blue design ("Lagoon"). "Tripsplit" is a working
+title.
 
 **Stack:** React + TypeScript + Vite, Tailwind CSS v4, Supabase (Postgres, Auth, Realtime, Storage), Vitest, oxlint,
-Lucide icons, Inter font. Hosted on GitHub Pages.
+Lucide icons, Plus Jakarta Sans font (self-hosted via Fontsource). Hosted on GitHub Pages.
 
 ## Features
 
@@ -264,17 +265,24 @@ supabase/
 
 ## Design
 
-Monochrome: black background, white text, white as the only accent. Colors are tokens in `src/index.css`; components
-always use the token classes, never fixed color values:
+"Lagoon": light and cool, like a modern banking app. Lagoon blue for actions and money you get back, orange only for
+money you owe and for errors, white cards with soft shadows, one font (Plus Jakarta Sans). Colors are tokens in
+`src/index.css`; components always use the token classes, never fixed color values:
 
 | Token | Class | Use |
 |---|---|---|
-| `canvas` | `bg-canvas` | Page background (#000) |
-| `surface` | `bg-surface` | Cards |
-| `raised` | `bg-raised` | Elements inside cards (icon tiles, bars) |
+| `canvas` | `bg-canvas` | Page background (#F3F8FB) |
+| `surface` | `bg-surface` | Cards, dialogs (white) |
+| `raised` | `bg-raised` | Elements inside cards (icon tiles, fields, tracks) |
 | `line` / `line-strong` | `border-line` | Borders, dividers, outlined buttons |
-| `ink` | `text-ink`, `bg-ink` | Text and accents (white buttons, total card) |
+| `ink` | `text-ink` | Text and amounts (#0B2A3C) |
 | `ink-muted` / `ink-subtle` | `text-ink-muted` | Secondary text, at least 4.5:1 contrast |
+| `primary` / `primary-strong` | `bg-primary`, `text-primary` | Main buttons, selected states, "gets back" (#0369A1) |
+| `primary-soft` / `on-primary` | `bg-primary-soft` | Chips, avatars; text on blue |
+| `negative` / `negative-soft` | `text-negative` | "Owes" and error messages (#C2410C) |
+| `shadow-card` / `shadow-lift` / `shadow-fab` | `shadow-card` | Cards, dialogs and the floating button |
+
+Type: page titles 800, card titles and buttons 700, labels 12 px, 700, uppercase. Amounts always use `tabular-nums`.
 
 Rules:
 
@@ -302,7 +310,7 @@ styles in `src/party.css` (only overrides the tokens under `html[data-party]`), 
 
 Done:
 
-- [x] Money logic with tests, black-and-white design, animations
+- [x] Money logic with tests, design, animations
 - [x] Expenses, splitting, balances, settling up with "slide to settle up"
 - [x] Several trips; adding, renaming and removing people
 - [x] Supabase: database, accounts, row level security, permissions

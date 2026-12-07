@@ -21,7 +21,7 @@ export function LoadErrorView({ title = "Couldn't load your trips", message, onR
   return (
     <main className="animate-enter mx-auto flex max-w-md flex-col items-center gap-3 px-4 pt-24 text-center">
       <TriangleAlert className="size-6" strokeWidth={1.75} aria-hidden="true" />
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-2xl font-bold">{title}</h1>
       <p className="text-ink-muted">{message}</p>
       <button type="button" onClick={onRetry} className={`mt-3 ${buttonSecondary}`}>
         <RefreshCw className="size-4" aria-hidden="true" />
@@ -36,9 +36,9 @@ export function SyncErrorBanner({ message, onReload }: { message: string; onRelo
   return (
     <div
       role="alert"
-      className="fixed inset-x-4 top-20 z-30 mx-auto flex max-w-lg items-start gap-3 rounded-2xl border border-ink bg-surface p-4 shadow-2xl"
+      className="fixed inset-x-4 top-20 z-30 mx-auto flex max-w-lg items-start gap-3 rounded-2xl border border-negative/25 bg-surface p-4 shadow-lift"
     >
-      <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <TriangleAlert className="mt-0.5 size-5 shrink-0 text-negative" aria-hidden="true" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="font-semibold">Couldn't save your last change</p>
         <p className="mt-0.5 text-ink-muted">{message}</p>

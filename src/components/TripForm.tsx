@@ -199,7 +199,7 @@ export function TripForm({ trip, me, onSubmit, onCancel, onDelete, onLeave }: Tr
       username = inviteMode ? (savedMember(member.id)?.username ?? me?.name) : undefined
       control = (
         <span className="grid w-11 shrink-0 place-items-center">
-          <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-canvas">You</span>
+          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">You</span>
         </span>
       )
     } else if (linkedToOther) {

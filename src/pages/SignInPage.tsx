@@ -108,10 +108,10 @@ export function SignInPage({ client, linkError, notice = null, onDismissLinkErro
   if (sent) {
     return (
       <main className="animate-enter mx-auto flex min-h-[calc(100dvh-4rem)] max-w-sm flex-col justify-center px-4 py-12 text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl border border-line bg-raised">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-raised text-primary">
           <Mail className="size-6" strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight">Check your inbox</h1>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">Check your inbox</h1>
         <p className="mt-2 text-ink-muted">
           {sent.kind === 'sign-up' ? (
             <>
@@ -151,7 +151,7 @@ export function SignInPage({ client, linkError, notice = null, onDismissLinkErro
               aria-pressed={mode === m}
               onClick={() => switchMode(m)}
               className={`relative h-11 rounded-full text-sm font-semibold transition-colors duration-300 ${
-                mode === m ? 'text-canvas' : 'text-ink-muted hover:text-ink'
+                mode === m ? 'text-primary' : 'text-ink-muted hover:text-ink'
               }`}
             >
               {copy[m].title}
@@ -167,7 +167,7 @@ export function SignInPage({ client, linkError, notice = null, onDismissLinkErro
         </p>
       )}
       <form key={mode} onSubmit={submit} noValidate className="animate-enter">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">{text.title}</h1>
+        <h1 className="text-3xl font-extrabold tracking-[-0.02em]">{text.title}</h1>
         <p className="mt-2 text-ink-muted">{text.text}</p>
 
         <label htmlFor={emailId} className={`mt-8 block ${labelText}`}>
@@ -201,7 +201,7 @@ export function SignInPage({ client, linkError, notice = null, onDismissLinkErro
         )}
 
         {shownError && (
-          <p role="alert" className="mt-6 flex items-start gap-2 rounded-2xl border border-ink p-3 text-sm font-medium">
+          <p role="alert" className="mt-6 flex items-start gap-2 rounded-2xl border border-negative/25 bg-negative-soft p-3 text-sm font-medium text-negative">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {shownError}
           </p>

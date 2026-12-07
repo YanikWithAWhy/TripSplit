@@ -26,7 +26,7 @@ export function PasswordField({ id, label, value, onChange, autoComplete, error 
       <label htmlFor={id} className={`block ${labelText}`}>
         {label}
       </label>
-      <div className="mt-2 flex items-center rounded-xl border border-line bg-raised pr-0.5 transition-colors duration-150 focus-within:border-ink has-aria-invalid:border-ink">
+      <div className="mt-2 flex items-center rounded-xl border border-line bg-raised pr-0.5 transition-colors duration-150 focus-within:border-primary has-aria-invalid:border-negative">
         <input
           id={id}
           type={visible ? 'text' : 'password'}

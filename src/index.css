@@ -1,23 +1,39 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens. Monochrome: pure black canvas, white text, white as the only accent.
+ * Design tokens, "Lagoon": light and cool. Lagoon blue for actions and money you get back,
+ * orange only for money you owe and for errors. White cards with soft shadows.
  * Use these semantic names (bg-canvas, text-ink-muted, border-line, …) instead of raw colors.
  */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces */
-  --color-canvas: #000000; /* page background */
-  --color-surface: #0c0c0c; /* cards */
-  --color-raised: #171717; /* elements inside cards (icon tiles, tracks) */
-  --color-line: #262626; /* card borders, dividers */
-  --color-line-strong: #3a3a3a; /* outlined buttons, avatar rings */
+  --color-canvas: #f3f8fb; /* page background */
+  --color-surface: #ffffff; /* cards, dialogs */
+  --color-raised: #e6f1f7; /* elements inside cards (icon tiles, fields, tracks) */
+  --color-line: #d3e3ec; /* borders, dividers */
+  --color-line-strong: #b4cdd9; /* outlined buttons, dashed drop zones */
 
   /* Text: both secondary tones keep at least 4.5:1 contrast on every surface */
-  --color-ink: #ffffff;
-  --color-ink-muted: #a3a3a3;
-  --color-ink-subtle: #8a8a8a;
+  --color-ink: #0b2a3c;
+  --color-ink-muted: #4a6475;
+  --color-ink-subtle: #55707f;
+
+  /* Lagoon blue: main buttons, selected states, links, "gets back" */
+  --color-primary: #0369a1;
+  --color-primary-strong: #075985; /* hover and pressed */
+  --color-primary-soft: #d7ecf8; /* chips, avatars, highlighted rows */
+  --color-on-primary: #ffffff;
+
+  /* Orange: "owes" and errors. text-negative keeps 4.5:1 on bg-negative-soft. */
+  --color-negative: #c2410c;
+  --color-negative-soft: #fef0e7;
+
+  /* Soft shadows instead of borders */
+  --shadow-card: 0 1px 2px rgb(11 42 60 / 0.06), 0 8px 24px rgb(11 42 60 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(11 42 60 / 0.06), 0 16px 40px rgb(11 42 60 / 0.14);
+  --shadow-fab: 0 10px 24px rgb(3 105 161 / 0.35);
 
   /*
    * Motion. One easing for things that arrive (fast start, soft landing) and
@@ -56,7 +72,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
@@ -64,11 +80,11 @@
   }
 
   ::selection {
-    @apply bg-ink text-canvas;
+    @apply bg-primary-soft text-ink;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ink;
+    @apply outline-2 outline-offset-2 outline-primary;
   }
 
   button:not(:disabled) {
@@ -140,7 +156,7 @@
   }
 
   .app-dialog[open]::backdrop {
-    background-color: rgb(0 0 0 / 0.75);
+    background-color: rgb(11 42 60 / 0.45);
     backdrop-filter: blur(4px);
   }
 
